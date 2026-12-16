@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smith V4 风格 · 史密斯圆图阻抗匹配工具</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: #4f46e5;
+      color: #fff;
+    }
+    .btn-success {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fb7185;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-toggle.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 860px) {
+      .main-grid {
+        grid-template-columns: minmax(380px, 1.15fr) minmax(340px, 1fr);
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Smith Chart Canvas */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+    }
+    #smith-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 12px;
+      cursor: crosshair;
+    }
+    .chart-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Metrics Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (min-width: 520px) {
+      .metrics-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .metric-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .metric-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .metric-value {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .val-good { color: #34d399; }
+    .val-warn { color: #fbbf24; }
+    .val-bad { color: #fb7185; }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .input-row {
+      display: flex;
+      gap: 4px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Element Palette */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .el-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .el-btn:hover { border-color: var(--accent); }
+    .el-btn:active { transform: scale(0.96); }
+    .el-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-series { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+    .badge-shunt { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-tl { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+
+    /* Schematic SVG */
+    .schematic-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+    }
+
+    /* Element Cascade List */
+    .cascade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .cascade-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .cascade-item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .cascade-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .cascade-name {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cascade-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cascade-controls input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    .cascade-controls input[type="number"] {
+      width: 78px;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    /* Sweep Canvas */
+    .sweep-box {
+      position: relative;
+      height: 150px;
+      width: 100%;
+    }
+    #sweep-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      display: none;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="13" stroke="#dc2626" stroke-width="2" />
+            <line x1="3" y1="16" x2="29" y2="16" stroke="#dc2626" stroke-width="1.6" />
+            <circle cx="22.5" cy="16" r="6.5" stroke="#dc2626" stroke-width="1.5" />
+            <path d="M16 3 A13 13 0 0 0 29 16" stroke="#dc2626" stroke-width="1.5" fill="none" />
+            <path d="M16 29 A13 13 0 0 1 29 16" stroke="#dc2626" stroke-width="1.5" fill="none" />
+          </svg>
+        </div>
+        <div>
+          <h1>史密斯圆图阻抗匹配工具</h1>
+          <p>参照 Smith V4.1 · 离线安卓 / 网页通用版</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-auto-lp" type="button" class="btn btn-primary">一键 L 匹配 (低通)</button>
+        <button id="btn-auto-hp" type="button" class="btn btn-success">一键 L 匹配 (高通)</button>
+        <button id="btn-clear-net" type="button" class="btn btn-danger">清空元件</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left Column: Smith Chart + Readouts + S11 Sweep -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">史密斯圆图 (Smith Chart)</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="toggle-zgrid" type="button" class="btn btn-sm btn-toggle active">阻抗圆 Z</button>
+              <button id="toggle-ygrid" type="button" class="btn btn-sm btn-toggle active">导纳圆 Y</button>
+              <button id="toggle-vswr" type="button" class="btn btn-sm btn-toggle active">等驻波圆</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="smith-canvas"></canvas>
+          </div>
+          <p class="chart-hint">可直接用手指或鼠标在圆图上点击/拖动设置负载阻抗 Z_L（绿色点为起点，亮蓝点为匹配后输入阻抗）</p>
+
+          <div class="metrics-grid">
+            <div class="metric-pill">
+              <div class="metric-label">输入阻抗 Z_in (Ω)</div>
+              <div id="m-zin" class="metric-value">50.0 + j0.0</div>
+            </div>
+            <div class="metric-pill">
+              <div class="metric-label">驻波比 VSWR</div>
+              <div id="m-vswr" class="metric-value val-good">1.00 : 1</div>
+            </div>
+            <div class="metric-pill">
+              <div class="metric-label">回波损耗 S11 (dB)</div>
+              <div id="m-s11" class="metric-value val-good">-40.0 dB</div>
+            </div>
+            <div class="metric-pill">
+              <div class="metric-label">反射系数 Γ</div>
+              <div id="m-gamma" class="metric-value">0.00 ∠ 0°</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Frequency Sweep S11 Chart -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">频响扫频曲线 |S11| (0.5f₀ ~ 1.5f₀)</h2>
+            <span id="sweep-f0-label" style="font-size:11px; color:var(--muted);">中心频率 1000 MHz</span>
+          </div>
+          <div class="sweep-box">
+            <canvas id="sweep-canvas"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Load Parameters, Element Palette, Schematic & Tuning -->
+      <div class="stack">
+        <!-- Load & Frequency Settings -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">系统参数与负载阻抗 (Z_L)</h2>
+            <button id="btn-preset-ant" type="button" class="btn btn-sm">天线示例 (25 - j40Ω)</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="in-freq">工作频率 f₀</label>
+              <div class="input-row">
+                <input id="in-freq" type="number" step="10" min="0.1" value="1000" />
+                <select id="in-freq-unit" style="width:76px; flex-shrink:0;">
+                  <option value="MHz" selected>MHz</option>
+                  <option value="GHz">GHz</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="in-z0">参考阻抗 Z₀ (Ω)</label>
+              <input id="in-z0" type="number" step="5" min="1" value="50" />
+            </div>
+            <div class="field">
+              <label for="in-rl">负载电阻 R_L (Ω)</label>
+              <input id="in-rl" type="number" step="1" min="0.1" value="25" />
+            </div>
+            <div class="field">
+              <label for="in-xl">负载电抗 X_L (Ω)</label>
+              <input id="in-xl" type="number" step="1" value="-40" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Add Matching Component Palette -->
+        <section class="card">
+          <div class="card-header" style="margin-bottom:4px;">
+            <h2 class="card-title">添加匹配元件 (从负载向源端级联)</h2>
+          </div>
+          <div class="palette-grid">
+            <button type="button" class="el-btn" data-add="series_L">
+              <span class="el-badge badge-series">串联</span>
+              <span>电感 L (nH)</span>
+            </button>
+            <button type="button" class="el-btn" data-add="series_C">
+              <span class="el-badge badge-series">串联</span>
+              <span>电容 C (pF)</span>
+            </button>
+            <button type="button" class="el-btn" data-add="series_R">
+              <span class="el-badge badge-series">串联</span>
+              <span>电阻 R (Ω)</span>
+            </button>
+            <button type="button" class="el-btn" data-add="shunt_L">
+              <span class="el-badge badge-shunt">并联</span>
+              <span>电感 L (nH)</span>
+            </button>
+            <button type="button" class="el-btn" data-add="shunt_C">
+              <span class="el-badge badge-shunt">并联</span>
+              <span>电容 C (pF)</span>
+            </button>
+            <button type="button" class="el-btn" data-add="tline">
+              <span class="el-badge badge-tl">传输线</span>
+              <span>电长度 θ (°)</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Schematic + Element List -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">匹配电路拓扑与微调</h2>
+            <span id="el-count-badge" style="font-size:11px; color:var(--muted);">0 个元件</span>
+          </div>
+          <div id="schematic-wrap" class="schematic-wrap"></div>
+          <div id="cascade-list" class="cascade-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ===================== Complex & RF Math Engine =====================
+    const C = {
+      add: (a, b) => ({ r: a.r + b.r, i: a.i + b.i }),
+      sub: (a, b) => ({ r: a.r - b.r, i: a.i - b.i }),
+      mul: (a, b) => ({ r: a.r * b.r - a.i * b.i, i: a.r * b.i + a.i * b.r }),
+      div: (a, b) => {
+        const d = b.r * b.r + b.i * b.i;
+        if (d < 1e-18) return { r: 1e9, i: 0 };
+        return { r: (a.r * b.r + a.i * b.i) / d, i: (a.i * b.r - a.r * b.i) / d };
+      },
+      inv: a => C.div({ r: 1, i: 0 }, a),
+      abs: a => Math.hypot(a.r, a.i),
+      argDeg: a => (Math.atan2(a.i, a.r) * 180) / Math.PI
+    };
+
+    const RFEngine = {
+      zToGamma(Z, Z0) {
+        const z = { r: Z.r / Z0, i: Z.i / Z0 };
+        return C.div(C.sub(z, { r: 1, i: 0 }), C.add(z, { r: 1, i: 0 }));
+      },
+
+      gammaToZ(G, Z0) {
+        const z = C.div(C.add({ r: 1, i: 0 }, G), C.sub({ r: 1, i: 0 }, G));
+        return { r: Math.max(0.05, z.r * Z0), i: z.i * Z0 };
+      },
+
+      applyElement(Z, el, freqHz, Z0) {
+        const w = 2 * Math.PI * freqHz;
+        if (el.type === 'series_L') {
+          const xl = w * (el.value * 1e-9);
+          return { r: Z.r, i: Z.i + xl };
+        }
+        if (el.type === 'series_C') {
+          const cF = Math.max(1e-15, el.value * 1e-12);
+          const xc = -1 / (w * cF);
+          return { r: Z.r, i: Z.i + xc };
+        }
+        if (el.type === 'series_R') {
+          return { r: Z.r + el.value, i: Z.i };
+        }
+        if (el.type === 'shunt_L') {
+          const Y = C.inv(Z);
+          const lH = Math.max(1e-12, el.value * 1e-9);
+          const bl = -1 / (w * lH);
+          return C.inv({ r: Y.r, i: Y.i + bl });
+        }
+        if (el.type === 'shunt_C') {
+          const Y = C.inv(Z);
+          const bc = w * (el.value * 1e-12);
+          return C.inv({ r: Y.r, i: Y.i + bc });
+        }
+        if (el.type === 'tline') {
+          const Zc = el.zc || Z0;
+          const theta = (el.value * Math.PI) / 180;
+          const t = Math.tan(theta);
+          if (!Number.isFinite(t) || Math.abs(t) > 1e8) {
+            return C.div({ r: Zc * Zc, i: 0 }, Z);
+          }
+          const num = C.add(Z, { r: 0, i: Zc * t });
+          const den = C.add({ r: Zc, i: 0 }, C.mul({ r: 0, i: t }, Z));
+          const ratio = C.div(num, den);
+          return { r: Zc * ratio.r, i: Zc * ratio.i };
+        }
+        return Z;
+      },
+
+      // Sample smooth arc points in Gamma plane for each cascaded element
+      traceArc(Zstart, el, freqHz, Z0, steps = 40) {
+        const pts = [];
+        const w = 2 * Math.PI * freqHz;
+        for (let k = 0; k <= steps; k++) {
+          const frac = k / steps;
+          let Zk = Zstart;
+          if (el.type === 'series_L') {
+            Zk = { r: Zstart.r, i: Zstart.i + w * (el.value * 1e-9) * frac };
+          } else if (el.type === 'series_C') {
+            const xcTarget = -1 / (w * Math.max(1e-15, el.value * 1e-12));
+            Zk = { r: Zstart.r, i: Zstart.i + xcTarget * frac };
+          } else if (el.type === 'series_R') {
+            Zk = { r: Zstart.r + el.value * frac, i: Zstart.i };
+          } else if (el.type === 'shunt_L') {
+            const Y = C.inv(Zstart);
+            const blTarget = -1 / (w * Math.max(1e-12, el.value * 1e-9));
+            Zk = C.inv({ r: Y.r, i: Y.i + blTarget * frac });
+          } else if (el.type === 'shunt_C') {
+            const Y = C.inv(Zstart);
+            const bcTarget = w * (el.value * 1e-12);
+            Zk = C.inv({ r: Y.r, i: Y.i + bcTarget * frac });
+          } else if (el.type === 'tline') {
+            Zk = this.applyElement(Zstart, { ...el, value: el.value * frac }, freqHz, Z0);
+          }
+          pts.push(this.zToGamma(Zk, Z0));
+        }
+        return pts;
+      },
+
+      // Analytical 2-element lossless L-network synthesis (Low-pass or High-pass)
+      autoLMatch(ZL, Z0, freqHz, topology = 'LP') {
+        const w = 2 * Math.PI * freqHz;
+        const RL = Math.max(0.1, ZL.r);
+        const XL = ZL.i;
+        const results = [];
+
+        const makeSeries = (X) => {
+          if (Math.abs(X) < 1e-4) return null;
+          if (X > 0) return { id: 'el_' + Date.now() + '_s', type: 'series_L', value: Number(((X / w) * 1e9).toFixed(2)) };
+          return { id: 'el_' + Date.now() + '_s', type: 'series_C', value: Number(((-1 / (w * X)) * 1e12).toFixed(2)) };
+        };
+        const makeShunt = (B) => {
+          if (Math.abs(B) < 1e-6) return null;
+          if (B > 0) return { id: 'el_' + Date.now() + '_p', type: 'shunt_C', value: Number(((B / w) * 1e12).toFixed(2)) };
+          return { id: 'el_' + Date.now() + '_p', type: 'shunt_L', value: Number(((-1 / (w * B)) * 1e9).toFixed(2)) };
+        };
+
+        if (Math.abs(RL - Z0) < 0.05) {
+          const s = makeSeries(-XL);
+          return s ? [s] : [];
+        }
+
+        if (RL < Z0) {
+          // Series first, then Shunt
+          const Q = Math.sqrt(Z0 / RL - 1);
+          const sign = topology === 'LP' ? 1 : -1;
+          const Xseries = sign * Q * RL - XL;
+          const Bshunt = sign * (Q / Z0);
+          const e1 = makeSeries(Xseries);
+          const e2 = makeShunt(Bshunt);
+          if (e1) results.push(e1);
+          if (e2) results.push(e2);
+        } else {
+          // RL > Z0: Shunt first, then Series
+          const YL = C.inv(ZL);
+          const Rp = 1 / YL.r;
+          const Q = Math.sqrt(Math.max(0, Rp / Z0 - 1));
+          const sign = topology === 'LP' ? 1 : -1;
+          const Bshunt = sign * (Q / Rp) - YL.i;
+          const Xseries = sign * Q * Z0;
+          const e1 = makeShunt(Bshunt);
+          const e2 = makeSeries(Xseries);
+          if (e1) results.push(e1);
+          if (e2) results.push(e2);
+        }
+        return results;
+      }
+    };
+
+    const ELEMENT_META = {
+      series_L: { label: '串联电感 L', unit: 'nH', defaultVal: 6.5, min: 0.1, max: 100, step: 0.1, color: '#fb7185', badge: '串联', badgeCls: 'badge-series' },
+      series_C: { label: '串联电容 C', unit: 'pF', defaultVal: 5.0, min: 0.1, max: 100, step: 0.1, color: '#f472b6', badge: '串联', badgeCls: 'badge-series' },
+      series_R: { label: '串联电阻 R', unit: 'Ω',  defaultVal: 10.0, min: 0.5, max: 200, step: 0.5, color: '#a78bfa', badge: '串联', badgeCls: 'badge-series' },
+      shunt_L:  { label: '并联电感 L', unit: 'nH', defaultVal: 8.0, min: 0.1, max: 100, step: 0.1, color: '#38bdf8', badge: '并联', badgeCls: 'badge-shunt' },
+      shunt_C:  { label: '并联电容 C', unit: 'pF', defaultVal: 3.2, min: 0.1, max: 100, step: 0.1, color: '#22d3ee', badge: '并联', badgeCls: 'badge-shunt' },
+      tline:    { label: '传输线 TL',  unit: '°',  defaultVal: 30.0, min: 1, max: 180, step: 1, color: '#fbbf24', badge: '传输线', badgeCls: 'badge-tl' }
+    };
+
+    // ===================== App State =====================
+    const state = {
+      freqVal: 1000,
+      freqUnit: 'MHz',
+      Z0: 50,
+      RL: 25,
+      XL: -40,
+      showZGrid: true,
+      showYGrid: true,
+      showVSWR: true,
+      selectedId: null,
+      elements: []
+    };
+
+    function getFreqHz() {
+      return state.freqVal * (state.freqUnit === 'GHz' ? 1e9 : 1e6);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function evaluateChain(freqHz = getFreqHz()) {
+      let Z = { r: Math.max(0.05, state.RL), i: state.XL };
+      const nodes = [{ Z: { ...Z }, G: RFEngine.zToGamma(Z, state.Z0), label: 'Z_L' }];
+      const arcs = [];
+      for (const el of state.elements) {
+        const pts = RFEngine.traceArc(Z, el, freqHz, state.Z0, 44);
+        Z = RFEngine.applyElement(Z, el, freqHz, state.Z0);
+        arcs.push({ el, pts, color: ELEMENT_META[el.type].color });
+        nodes.push({ Z: { ...Z }, G: RFEngine.zToGamma(Z, state.Z0), label: el.type });
+      }
+      return { Zfinal: Z, nodes, arcs };
+    }
+
+    // ===================== Smith Chart Drawing =====================
+    function drawSmithChart() {
+      const canvas = document.getElementById('smith-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(260, Math.floor(rect.width));
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const R = size * 0.44;
+      const toXY = (g) => ({ x: cx + g.r * R, y: cy - g.i * R });
+
+      // Background
+      ctx.fillStyle = '#090f1d';
+      ctx.fillRect(0, 0, size, size);
+
+      // Clip inside unit circle for grids
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.clip();
+
+      // Admittance Grid (Y - blue/cyan dashed)
+      if (state.showYGrid) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.lineWidth = 1;
+        const gVals = [0.2, 0.5, 1, 2, 5];
+        for (const g of gVals) {
+          const rad = R / (1 + g);
+          const centerX = cx - (g / (1 + g)) * R;
+          ctx.beginPath();
+          ctx.arc(centerX, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const bVals = [0.2, 0.5, 1, 2, 5];
+        for (const b of bVals) {
+          const rad = R / b;
+          ctx.beginPath();
+          ctx.arc(cx - R, cy - rad, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx - R, cy + rad, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Impedance Grid (Z - red/amber)
+      if (state.showZGrid) {
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.28)';
+        ctx.lineWidth = 1;
+        const rVals = [0.2, 0.5, 1, 2, 5];
+        for (const r of rVals) {
+          const rad = R / (1 + r);
+          const centerX = cx + (r / (1 + r)) * R;
+          ctx.beginPath();
+          ctx.arc(centerX, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const xVals = [0.2, 0.5, 1, 2, 5];
+        for (const x of xVals) {
+          const rad = R / x;
+          ctx.beginPath();
+          ctx.arc(cx + R, cy - rad, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + R, cy + rad, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Horizontal real axis
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - R, cy);
+      ctx.lineTo(cx + R, cy);
+      ctx.stroke();
+
+      // Highlight r=1 circle slightly brighter
+      if (state.showZGrid) {
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.48)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(cx + R * 0.5, cy, R * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Center 50 Ohm Target Crosshair
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy);
+      ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7);
+      ctx.stroke();
+
+      const { nodes, arcs } = evaluateChain();
+      const finalG = nodes[nodes.length - 1].G;
+      const finalMag = C.abs(finalG);
+
+      // Constant VSWR Circle for final point
+      if (state.showVSWR && finalMag > 0.01 && finalMag < 0.999) {
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, finalMag * R, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw Matching Arcs
+      arcs.forEach((arc) => {
+        ctx.strokeStyle = arc.color;
+        ctx.lineWidth = arc.el.id === state.selectedId ? 3.5 : 2.6;
+        ctx.beginPath();
+        arc.pts.forEach((g, idx) => {
+          const p = toXY(g);
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+      });
+
+      // Draw Intermediate Nodes
+      nodes.forEach((n, idx) => {
+        const p = toXY(n.G);
+        const isFirst = idx === 0;
+        const isLast = idx === nodes.length - 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isFirst || isLast ? 6 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = isLast ? '#38bdf8' : isFirst ? '#10b981' : '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#090f1d';
+        ctx.stroke();
+      });
+
+      ctx.restore();
+
+      // Outer Unit Circle Rim
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Axis Labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('0 (短路)', cx - R + 22, cy - 6);
+      ctx.fillText('∞ (开路)', cx + R - 22, cy - 6);
+      ctx.fillText('+j (感性)', cx, cy - R - 6);
+      ctx.fillText('-j (容性)', cx, cy + R + 14);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`Z₀=${state.Z0}Ω`, cx, cy + 16);
+    }
+
+    // ===================== Frequency Sweep |S11| Drawing =====================
+    function drawSweepChart() {
+      const canvas = document.getElementById('sweep-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(120, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#090f1d';
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 36, padR = 12, padT = 12, padB = 24;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const minDb = -40, maxDb = 0;
+
+      // Grid lines (-10, -20, -30 dB)
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      for (const db of [0, -10, -20, -30, -40]) {
+        const y = padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(db + 'dB', padL - 4, y + 3);
+      }
+
+      // -10 dB reference highlight
+      const y10 = padT + ((maxDb - (-10)) / (maxDb - minDb)) * plotH;
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padL, y10); ctx.lineTo(w - padR, y10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Center frequency line
+      const f0 = getFreqHz();
+      const fStart = f0 * 0.5;
+      const fEnd = f0 * 1.5;
+      const cx = padL + plotW * 0.5;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB);
+      ctx.stroke();
+
+      // Sweep curve
+      const samples = 80;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const frac = i / samples;
+        const f = fStart + (fEnd - fStart) * frac;
+        const { Zfinal } = evaluateChain(f);
+        const mag = Math.max(1e-4, C.abs(RFEngine.zToGamma(Zfinal, state.Z0)));
+        const db = Math.max(minDb, Math.min(maxDb, 20 * Math.log10(mag)));
+        const x = padL + frac * plotW;
+        const y = padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // X-axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${(state.freqVal * 0.5).toFixed(0)}`, padL, h - 7);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText(`f₀=${state.freqVal} ${state.freqUnit}`, cx, h - 7);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`${(state.freqVal * 1.5).toFixed(0)}`, w - padR - 10, h - 7);
+    }
+
+    // ===================== Schematic SVG Renderer =====================
+    function renderSchematic() {
+      const wrap = document.getElementById('schematic-wrap');
+      const count = state.elements.length;
+      const stepW = 86;
+      const totalW = Math.max(300, 140 + count * stepW);
+      const yTop = 34, yBot = 86;
+
+      let svg = `<svg width="${totalW}" height="108" viewBox="0 0 ${totalW} 108" xmlns="http://www.w3.org/2000/svg">`;
+      // Ground rail
+      svg += `<line x1="22" y1="${yBot}" x2="${totalW - 22}" y2="${yBot}" stroke="#475569" stroke-width="2" />`;
+      // Source Port (left)
+      svg += `<rect x="10" y="20" width="44" height="28" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />`;
+      svg += `<text x="32" y="38" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle">Port 1</text>`;
+      svg += `<line x1="32" y1="48" x2="32" y2="${yBot}" stroke="#475569" stroke-width="1.5" />`;
+
+      // Elements drawn from Source (left) -> Load (right), so reverse cascade order!
+      const ordered = [...state.elements].reverse();
+      let curX = 54;
+      if (ordered.length === 0) {
+        svg += `<line x1="${curX}" y1="${yTop}" x2="${totalW - 62}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+      } else {
+        ordered.forEach((el) => {
+          const meta = ELEMENT_META[el.type];
+          const nextX = curX + stepW;
+          const midX = (curX + nextX) / 2;
+          const isShunt = el.type.startsWith('shunt_');
+          if (isShunt) {
+            svg += `<line x1="${curX}" y1="${yTop}" x2="${nextX}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+            svg += `<line x1="${midX}" y1="${yTop}" x2="${midX}" y2="48" stroke="${meta.color}" stroke-width="2" />`;
+            svg += `<rect x="${midX - 24}" y="48" width="48" height="24" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
+            svg += `<text x="${midX}" y="64" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">${el.value}${meta.unit}</text>`;
+            svg += `<line x1="${midX}" y1="72" x2="${midX}" y2="${yBot}" stroke="${meta.color}" stroke-width="2" />`;
+            svg += `<circle cx="${midX}" cy="${yTop}" r="3" fill="${meta.color}" />`;
+          } else {
+            svg += `<line x1="${curX}" y1="${yTop}" x2="${midX - 26}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+            svg += `<rect x="${midX - 26}" y="${yTop - 13}" width="52" height="26" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
+            svg += `<text x="${midX}" y="${yTop + 4}" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">${el.value}${meta.unit}</text>`;
+            svg += `<line x1="${midX + 26}" y1="${yTop}" x2="${nextX}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+          }
+          svg += `<text x="${midX}" y="14" fill="${meta.color}" font-size="9" text-anchor="middle">${meta.label.split(' ')[0]}</text>`;
+          curX = nextX;
+        });
+        if (curX < totalW - 62) {
+          svg += `<line x1="${curX}" y1="${yTop}" x2="${totalW - 62}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+        }
+      }
+
+      // Load (right)
+      const loadX = totalW - 62;
+      svg += `<rect x="${loadX}" y="20" width="52" height="28" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5" />`;
+      svg += `<text x="${loadX + 26}" y="38" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">Load Z_L</text>`;
+      svg += `<line x1="${loadX + 26}" y1="48" x2="${loadX + 26}" y2="${yBot}" stroke="#475569" stroke-width="1.5" />`;
+      svg += `</svg>`;
+      wrap.innerHTML = svg;
+    }
+
+    // ===================== Metrics & Cascade List =====================
+    function renderMetrics() {
+      const { Zfinal } = evaluateChain();
+      const G = RFEngine.zToGamma(Zfinal, state.Z0);
+      const mag = C.abs(G);
+      const ang = C.argDeg(G);
+      const vswr = mag >= 0.999 ? Infinity : (1 + mag) / (1 - mag);
+      const s11 = mag < 1e-4 ? -80 : 20 * Math.log10(mag);
+
+      const sign = Zfinal.i >= 0 ? '+' : '-';
+      document.getElementById('m-zin').textContent = `${Zfinal.r.toFixed(1)} ${sign} j${Math.abs(Zfinal.i).toFixed(1)}`;
+
+      const vswrEl = document.getElementById('m-vswr');
+      vswrEl.textContent = Number.isFinite(vswr) ? `${vswr.toFixed(2)} : 1` : '∞ : 1';
+      vswrEl.className = 'metric-value ' + (vswr <= 1.5 ? 'val-good' : vswr <= 2.5 ? 'val-warn' : 'val-bad');
+
+      const s11El = document.getElementById('m-s11');
+      s11El.textContent = `${s11.toFixed(1)} dB`;
+      s11El.className = 'metric-value ' + (s11 <= -15 ? 'val-good' : s11 <= -10 ? 'val-warn' : 'val-bad');
+
+      document.getElementById('m-gamma').textContent = `${mag.toFixed(3)} ∠ ${ang.toFixed(1)}°`;
+      document.getElementById('sweep-f0-label').textContent = `中心频率 ${state.freqVal} ${state.freqUnit}`;
+      document.getElementById('el-count-badge').textContent = `${state.elements.length} 个元件`;
+    }
+
+    function renderCascadeList() {
+      const container = document.getElementById('cascade-list');
+      if (state.elements.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:18px 8px; color:var(--muted); font-size:12px;">尚未添加匹配元件。可点击上方元件手动级联，或直接点顶部「一键 L 匹配」。</div>`;
+        return;
+      }
+      container.innerHTML = state.elements.map((el, idx) => {
+        const meta = ELEMENT_META[el.type];
+        const maxRange = Math.max(meta.max, Math.ceil(el.value * 2));
+        return `
+          <div class="cascade-item ${el.id === state.selectedId ? 'selected' : ''}" data-select-id="${el.id}">
+            <div class="cascade-top">
+              <div class="cascade-name">
+                <span style="color:var(--muted);">#${idx + 1}</span>
+                <span class="el-badge ${meta.badgeCls}">${meta.badge}</span>
+                <span>${meta.label}</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" data-del-id="${el.id}">删除</button>
+            </div>
+            <div class="cascade-controls">
+              <input type="range" min="${meta.min}" max="${maxRange}" step="${meta.step}" value="${el.value}" data-slider-id="${el.id}" />
+              <input type="number" min="${meta.min}" step="${meta.step}" value="${el.value}" data-num-id="${el.id}" />
+              <span style="font-size:11px; color:var(--muted); width:22px;">${meta.unit}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll(rebuildList = true) {
+      drawSmithChart();
+      drawSweepChart();
+      renderMetrics();
+      renderSchematic();
+      if (rebuildList) renderCascadeList();
+    }
+
+    // ===================== Interactive Pointer on Smith Chart =====================
+    function setupChartPointer() {
+      const canvas = document.getElementById('smith-canvas');
+      let dragging = false;
+
+      const updateFromPointer = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const R = rect.width * 0.44;
+        let gr = (clientX - rect.left - cx) / R;
+        let gi = -(clientY - rect.top - cy) / R;
+        const mag = Math.hypot(gr, gi);
+        if (mag > 0.96) {
+          gr = (gr / mag) * 0.96;
+          gi = (gi / mag) * 0.96;
+        }
+        const Z = RFEngine.gammaToZ({ r: gr, i: gi }, state.Z0);
+        state.RL = Number(Z.r.toFixed(1));
+        state.XL = Number(Z.i.toFixed(1));
+        document.getElementById('in-rl').value = state.RL;
+        document.getElementById('in-xl').value = state.XL;
+        renderAll(false);
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        updateFromPointer(e.clientX, e.clientY);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateFromPointer(e.clientX, e.clientY);
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+    }
+
+    // ===================== Event Bindings =====================
+    function bindEvents() {
+      document.getElementById('in-freq').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (v > 0) { state.freqVal = v; renderAll(false); }
+      });
+      document.getElementById('in-freq-unit').addEventListener('change', (e) => {
+        state.freqUnit = e.target.value;
+        renderAll(false);
+      });
+      document.getElementById('in-z0').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (v > 0) { state.Z0 = v; renderAll(false); }
+      });
+      document.getElementById('in-rl').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (v >= 0.05) { state.RL = v; renderAll(false); }
+      });
+      document.getElementById('in-xl').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v)) { state.XL = v; renderAll(false); }
+      });
+
+      document.getElementById('btn-preset-ant').addEventListener('click', () => {
+        state.freqVal = 1000; state.freqUnit = 'MHz'; state.Z0 = 50; state.RL = 25; state.XL = -40;
+        document.getElementById('in-freq').value = 1000;
+        document.getElementById('in-freq-unit').value = 'MHz';
+        document.getElementById('in-z0').value = 50;
+        document.getElementById('in-rl').value = 25;
+        document.getElementById('in-xl').value = -40;
+        renderAll();
+        showToast('已载入 1000 MHz 天线负载示例 (25 - j40 Ω)');
+      });
+
+      document.querySelectorAll('[data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-add');
+          const meta = ELEMENT_META[type];
+          const el = { id: 'el_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6), type, value: meta.defaultVal };
+          state.elements.push(el);
+          state.selectedId = el.id;
+          renderAll();
+          showToast('已添加：' + meta.label);
+        });
+      });
+
+      document.getElementById('btn-auto-lp').addEventListener('click', () => {
+        state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'LP');
+        state.selectedId = state.elements[0] ? state.elements[0].id : null;
+        renderAll();
+        showToast('已完成低通型 L 匹配至 ' + state.Z0 + ' Ω');
+      });
+
+      document.getElementById('btn-auto-hp').addEventListener('click', () => {
+        state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'HP');
+        state.selectedId = state.elements[0] ? state.elements[0].id : null;
+        renderAll();
+        showToast('已完成高通型 L 匹配至 ' + state.Z0 + ' Ω');
+      });
+
+      document.getElementById('btn-clear-net').addEventListener('click', () => {
+        state.elements = [];
+        state.selectedId = null;
+        renderAll();
+        showToast('已清空匹配网络');
+      });
+
+      // Grid Toggles
+      const bindToggle = (id, key) => {
+        const btn = document.getElementById(id);
+        btn.addEventListener('click', () => {
+          state[key] = !state[key];
+          btn.classList.toggle('active', state[key]);
+          drawSmithChart();
+        });
+      };
+      bindToggle('toggle-zgrid', 'showZGrid');
+      bindToggle('toggle-ygrid', 'showYGrid');
+      bindToggle('toggle-vswr', 'showVSWR');
+
+      // Cascade List Delegation
+      const list = document.getElementById('cascade-list');
+      list.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-id');
+          state.elements = state.elements.filter(el => el.id !== id);
+          if (state.selectedId === id) state.selectedId = null;
+          renderAll();
+          return;
+        }
+        const card = e.target.closest('[data-select-id]');
+        if (card) {
+          state.selectedId = card.getAttribute('data-select-id');
+          document.querySelectorAll('.cascade-item').forEach(c => c.classList.toggle('selected', c.getAttribute('data-select-id') === state.selectedId));
+          drawSmithChart();
+        }
+      });
+
+      list.addEventListener('input', (e) => {
+        const sliderId = e.target.getAttribute('data-slider-id');
+        const numId = e.target.getAttribute('data-num-id');
+        const id = sliderId || numId;
+        if (!id) return;
+        const val = parseFloat(e.target.value);
+        if (Number.isNaN(val) || val <= 0) return;
+        const el = state.elements.find(item => item.id === id);
+        if (!el) return;
+        el.value = Number(val.toFixed(2));
+        state.selectedId = id;
+        const siblingSel = sliderId ? `[data-num-id="${id}"]` : `[data-slider-id="${id}"]`;
+        const sib = list.querySelector(siblingSel);
+        if (sib) sib.value = el.value;
+        renderAll(false);
+      });
+
+      window.addEventListener('resize', () => {
+        drawSmithChart();
+        drawSweepChart();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Open with an immediate matched example so the user sees Smith V4 arcs right away
+      state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'LP');
+      state.selectedId = state.elements[0] ? state.elements[0].id : null;
+      setupChartPointer();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
