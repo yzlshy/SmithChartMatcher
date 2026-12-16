@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smith V4 风格 · 史密斯圆图阻抗匹配工具</title>
+  <title>Smith V4 风格 · 史密斯圆图阻抗匹配工具 (Pro)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -17,6 +17,7 @@
       --green: #10b981;
       --amber: #f59e0b;
       --rose: #f43f5e;
+      --purple: #a78bfa;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -27,9 +28,9 @@
       min-height: 100vh;
     }
     .app-wrap {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 12px 14px 28px;
+      padding: 12px 14px 32px;
     }
     .topbar {
       display: flex;
@@ -68,7 +69,7 @@
     }
     .top-actions {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .btn {
@@ -76,7 +77,7 @@
       background: var(--surface-2);
       color: var(--text);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -93,16 +94,36 @@
       border-color: rgba(16, 185, 129, 0.45);
       color: #34d399;
     }
+    .btn-purple {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(167, 139, 250, 0.5);
+      color: #c4b5fd;
+    }
     .btn-danger {
       background: rgba(244, 63, 94, 0.14);
       border-color: rgba(244, 63, 94, 0.35);
       color: #fb7185;
     }
     .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .btn-cyan {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #67e8f9;
+    }
     .btn-toggle.active {
       background: rgba(56, 189, 248, 0.2);
       border-color: var(--accent);
       color: var(--accent);
+    }
+    .btn-lock.locked {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fcd34d;
     }
 
     .main-grid {
@@ -110,9 +131,9 @@
       grid-template-columns: 1fr;
       gap: 12px;
     }
-    @media (min-width: 860px) {
+    @media (min-width: 880px) {
       .main-grid {
-        grid-template-columns: minmax(380px, 1.15fr) minmax(340px, 1fr);
+        grid-template-columns: minmax(390px, 1.12fr) minmax(360px, 1fr);
         align-items: start;
       }
     }
@@ -145,7 +166,7 @@
       max-width: 480px;
       margin: 0 auto;
       aspect-ratio: 1 / 1;
-      touch-action: none;
+      touch-action: pan-y;
     }
     #smith-canvas {
       width: 100%;
@@ -165,22 +186,22 @@
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 7px;
       margin-top: 10px;
     }
     @media (min-width: 520px) {
-      .metrics-grid { grid-template-columns: repeat(4, 1fr); }
+      .metrics-grid { grid-template-columns: repeat(3, 1fr); }
     }
     .metric-pill {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
+      border-radius: 11px;
+      padding: 7px 9px;
     }
     .metric-label {
       font-size: 10px;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
     .metric-value {
       font-size: 13px;
@@ -190,12 +211,18 @@
     .val-good { color: #34d399; }
     .val-warn { color: #fbbf24; }
     .val-bad { color: #fb7185; }
+    .val-purple { color: #c4b5fd; }
 
     /* Form Controls */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
     }
     .field label {
       display: block;
@@ -213,8 +240,8 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 9px;
-      padding: 7px 9px;
-      font-size: 13px;
+      padding: 6px 8px;
+      font-size: 12px;
       font-weight: 600;
       outline: none;
     }
@@ -222,12 +249,41 @@
       border-color: var(--accent);
     }
 
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
     /* Element Palette */
     .palette-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .el-btn {
       display: flex;
@@ -256,6 +312,41 @@
     .badge-shunt { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .badge-tl { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
 
+    /* S1P Banner */
+    .s1p-bar {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      display: none;
+    }
+    .s1p-bar.visible { display: block; }
+    .s1p-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+    .s1p-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .s1p-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--green);
+    }
+
+    /* Phase Presets */
+    .preset-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
     /* Schematic SVG */
     .schematic-wrap {
       background: var(--bg);
@@ -271,7 +362,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 290px;
+      max-height: 310px;
       overflow-y: auto;
     }
     .cascade-item {
@@ -301,22 +392,36 @@
     .cascade-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .cascade-controls input[type="range"] {
       flex: 1;
+      min-width: 90px;
       accent-color: var(--accent);
     }
     .cascade-controls input[type="number"] {
-      width: 78px;
+      width: 68px;
       padding: 4px 6px;
       font-size: 12px;
+    }
+    .q-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .q-pill input[type="number"] {
+      width: 56px;
+      padding: 3px 5px;
+      font-size: 11px;
     }
 
     /* Sweep Canvas */
     .sweep-box {
       position: relative;
-      height: 150px;
+      height: 155px;
       width: 100%;
     }
     #sweep-canvas {
@@ -359,33 +464,40 @@
           </svg>
         </div>
         <div>
-          <h1>史密斯圆图阻抗匹配工具</h1>
-          <p>参照 Smith V4.1 · 离线安卓 / 网页通用版</p>
+          <h1>史密斯圆图阻抗匹配工具 Pro</h1>
+          <p>支持 .s1p 导入 · L/Pi/T 匹配 · 自定义 Q 损耗 · 移相匹配</p>
         </div>
       </div>
       <div class="top-actions">
+        <input id="file-s1p" type="file" accept=".s1p,.S1P,.txt" style="display:none;" />
+        <button id="btn-import-s1p" type="button" class="btn btn-success">导入 .s1p 文件</button>
+        <button id="btn-demo-s1p" type="button" class="btn">示例 .s1p</button>
         <button id="btn-auto-lp" type="button" class="btn btn-primary">一键 L 匹配 (低通)</button>
-        <button id="btn-auto-hp" type="button" class="btn btn-success">一键 L 匹配 (高通)</button>
+        <button id="btn-auto-hp" type="button" class="btn btn-purple">一键 L 匹配 (高通)</button>
+        <button id="btn-auto-pi" type="button" class="btn btn-amber">一键 Pi 匹配</button>
+        <button id="btn-auto-t" type="button" class="btn btn-cyan">一键 T 匹配</button>
+        <button id="btn-auto-tl" type="button" class="btn btn-success">一键传输线匹配</button>
         <button id="btn-clear-net" type="button" class="btn btn-danger">清空元件</button>
       </div>
     </header>
 
     <main class="main-grid">
-      <!-- Left Column: Smith Chart + Readouts + S11 Sweep -->
+      <!-- Left Column: Smith Chart + 6 RF Metrics + S11 Sweep -->
       <div class="stack">
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">史密斯圆图 (Smith Chart)</h2>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btn-lock-zl" type="button" class="btn btn-sm btn-lock locked">🔒 输入点已锁定</button>
               <button id="toggle-zgrid" type="button" class="btn btn-sm btn-toggle active">阻抗圆 Z</button>
               <button id="toggle-ygrid" type="button" class="btn btn-sm btn-toggle active">导纳圆 Y</button>
               <button id="toggle-vswr" type="button" class="btn btn-sm btn-toggle active">等驻波圆</button>
             </div>
           </div>
-          <div class="chart-box">
+          <div id="chart-box" class="chart-box">
             <canvas id="smith-canvas"></canvas>
           </div>
-          <p class="chart-hint">可直接用手指或鼠标在圆图上点击/拖动设置负载阻抗 Z_L（绿色点为起点，亮蓝点为匹配后输入阻抗）</p>
+          <p id="chart-hint" class="chart-hint">🔒 已锁定图面输入点（防手机误触，可放心滑屏）；点右上角解锁后可直接在圆图拖动 Z_L</p>
 
           <div class="metrics-grid">
             <div class="metric-pill">
@@ -404,13 +516,21 @@
               <div class="metric-label">反射系数 Γ</div>
               <div id="m-gamma" class="metric-value">0.00 ∠ 0°</div>
             </div>
+            <div class="metric-pill">
+              <div class="metric-label">插入损耗 IL (Q 损耗)</div>
+              <div id="m-il" class="metric-value val-good">0.00 dB</div>
+            </div>
+            <div class="metric-pill">
+              <div class="metric-label">传输相移 Δφ (∠S21)</div>
+              <div id="m-phase" class="metric-value val-purple">0.0°</div>
+            </div>
           </div>
         </section>
 
         <!-- Frequency Sweep S11 Chart -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">频响扫频曲线 |S11| (0.5f₀ ~ 1.5f₀)</h2>
+            <h2 class="card-title" id="sweep-title">频响扫频曲线 |S11| (0.5f₀ ~ 1.5f₀)</h2>
             <span id="sweep-f0-label" style="font-size:11px; color:var(--muted);">中心频率 1000 MHz</span>
           </div>
           <div class="sweep-box">
@@ -419,20 +539,20 @@
         </section>
       </div>
 
-      <!-- Right Column: Load Parameters, Element Palette, Schematic & Tuning -->
+      <!-- Right Column: Parameters, Advanced Synthesis (Pi/T/Phase), Palette, Schematic & Tuning -->
       <div class="stack">
-        <!-- Load & Frequency Settings -->
+        <!-- Load, Frequency & Global Q Settings -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">系统参数与负载阻抗 (Z_L)</h2>
+            <h2 class="card-title">系统参数、负载与默认 Q 值</h2>
             <button id="btn-preset-ant" type="button" class="btn btn-sm">天线示例 (25 - j40Ω)</button>
           </div>
           <div class="form-grid">
             <div class="field">
               <label for="in-freq">工作频率 f₀</label>
               <div class="input-row">
-                <input id="in-freq" type="number" step="10" min="0.1" value="1000" />
-                <select id="in-freq-unit" style="width:76px; flex-shrink:0;">
+                <input id="in-freq" type="number" step="1" min="0.1" value="1000" />
+                <select id="in-freq-unit" style="width:74px; flex-shrink:0;">
                   <option value="MHz" selected>MHz</option>
                   <option value="GHz">GHz</option>
                 </select>
@@ -444,52 +564,180 @@
             </div>
             <div class="field">
               <label for="in-rl">负载电阻 R_L (Ω)</label>
-              <input id="in-rl" type="number" step="1" min="0.1" value="25" />
+              <input id="in-rl" type="number" step="0.5" min="0.1" value="25" />
             </div>
             <div class="field">
               <label for="in-xl">负载电抗 X_L (Ω)</label>
-              <input id="in-xl" type="number" step="1" value="-40" />
+              <input id="in-xl" type="number" step="0.5" value="-40" />
+            </div>
+            <div class="field">
+              <label for="in-ql">默认电感 Q_L (0=理想无损)</label>
+              <input id="in-ql" type="number" step="5" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="in-qc">默认电容 Q_C (0=理想无损)</label>
+              <input id="in-qc" type="number" step="10" min="0" value="0" />
+            </div>
+          </div>
+
+          <!-- Touchstone S1P Active Status Bar -->
+          <div id="s1p-bar" class="s1p-bar">
+            <div class="s1p-top">
+              <span id="s1p-filename" style="color:#34d399; font-weight:700;">已加载 .s1p</span>
+              <button id="btn-clear-s1p" type="button" class="btn btn-sm btn-danger">清除 .s1p</button>
+            </div>
+            <div class="s1p-slider-row">
+              <span style="font-size:11px; color:var(--muted);">频点:</span>
+              <input id="s1p-slider" type="range" min="0" max="10" step="1" value="0" />
+              <span id="s1p-freq-readout" style="font-size:11px; font-weight:700; min-width:80px; text-align:right;">1000 MHz</span>
             </div>
           </div>
         </section>
 
-        <!-- Add Matching Component Palette -->
+        <!-- Synthesis & Manual Add Card -->
         <section class="card">
-          <div class="card-header" style="margin-bottom:4px;">
-            <h2 class="card-title">添加匹配元件 (从负载向源端级联)</h2>
+          <div class="tab-bar">
+            <button type="button" class="tab-btn active" data-tab="phase">移相匹配</button>
+            <button type="button" class="tab-btn" data-tab="pitq">Pi / T 匹配</button>
+            <button type="button" class="tab-btn" data-tab="tl">传输线匹配</button>
+            <button type="button" class="tab-btn" data-tab="manual">手动元件</button>
           </div>
-          <div class="palette-grid">
-            <button type="button" class="el-btn" data-add="series_L">
-              <span class="el-badge badge-series">串联</span>
-              <span>电感 L (nH)</span>
-            </button>
-            <button type="button" class="el-btn" data-add="series_C">
-              <span class="el-badge badge-series">串联</span>
-              <span>电容 C (pF)</span>
-            </button>
-            <button type="button" class="el-btn" data-add="series_R">
-              <span class="el-badge badge-series">串联</span>
-              <span>电阻 R (Ω)</span>
-            </button>
-            <button type="button" class="el-btn" data-add="shunt_L">
-              <span class="el-badge badge-shunt">并联</span>
-              <span>电感 L (nH)</span>
-            </button>
-            <button type="button" class="el-btn" data-add="shunt_C">
-              <span class="el-badge badge-shunt">并联</span>
-              <span>电容 C (pF)</span>
-            </button>
-            <button type="button" class="el-btn" data-add="tline">
-              <span class="el-badge badge-tl">传输线</span>
-              <span>电长度 θ (°)</span>
-            </button>
+
+          <!-- Tab 1: Phase-Shift Matching -->
+          <div id="tab-phase" class="tab-panel active">
+            <div class="form-grid">
+              <div class="field">
+                <label for="in-phase-topo">网络拓扑</label>
+                <select id="in-phase-topo">
+                  <option value="PI" selected>Pi 型网络 (并-串-并)</option>
+                  <option value="T">T 型网络 (串-并-串)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-target-phase">目标传输相移 Δφ (°)</label>
+                <input id="in-target-phase" type="number" step="5" min="-175" max="175" value="-90" />
+              </div>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" data-phase-preset="-90">-90° (滞后)</button>
+              <button type="button" class="btn btn-sm" data-phase-preset="90">+90° (超前)</button>
+              <button type="button" class="btn btn-sm" data-phase-preset="-45">-45°</button>
+              <button type="button" class="btn btn-sm" data-phase-preset="-135">-135°</button>
+              <button id="btn-run-phase" type="button" class="btn btn-sm btn-primary" style="margin-left:auto;">生成移相匹配</button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Q-based Pi / T Matching -->
+          <div id="tab-pitq" class="tab-panel">
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="in-q-topo">拓扑结构</label>
+                <select id="in-q-topo">
+                  <option value="PI" selected>Pi 型网络</option>
+                  <option value="T">T 型网络</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-q-band">通带特性</label>
+                <select id="in-q-band">
+                  <option value="LP" selected>低通 (LP)</option>
+                  <option value="HP">高通 (HP)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-target-q">目标有载 Q</label>
+                <input id="in-target-q" type="number" step="0.5" min="1.2" max="30" value="3.0" />
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <button id="btn-run-pitq" type="button" class="btn btn-sm btn-primary">按 Q 值生成 Pi / T 匹配</button>
+            </div>
+          </div>
+
+          <!-- Tab 3: Transmission Line Matching -->
+          <div id="tab-tl" class="tab-panel">
+            <div class="form-grid">
+              <div class="field">
+                <label for="in-tl-mode">传输线匹配方式</label>
+                <select id="in-tl-mode">
+                  <option value="stub_open" selected>单短截线 (并联开路枝节)</option>
+                  <option value="stub_short">单短截线 (并联短路枝节)</option>
+                  <option value="qwave">λ/4 波长阻抗变换器</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-tl-zc">特性阻抗 Z_c (Ω)</label>
+                <input id="in-tl-zc" type="number" step="5" min="5" max="300" value="50" />
+              </div>
+              <div class="field">
+                <label for="in-tl-er-preset">介质/同轴预设</label>
+                <select id="in-tl-er-preset">
+                  <option value="1.0" selected>空气线 Air (εr = 1.0)</option>
+                  <option value="2.1">PTFE 特氟龙同轴 (εr = 2.1)</option>
+                  <option value="2.25">PE 聚乙烯同轴 RG58 (εr = 2.25)</option>
+                  <option value="3.48">Rogers RO4350B (εr = 3.48)</option>
+                  <option value="4.4">FR-4 PCB 板材 (εr = 4.4)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-tl-er">介电常数 εr (可自定义)</label>
+                <input id="in-tl-er" type="number" step="0.05" min="1.0" max="50" value="1.0" />
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px; font-size:11px; color:var(--muted);">
+              <span id="tl-lambda-info">当前 λ/4 = 74.9 mm · 速度因子 vf = 1.00</span>
+            </div>
+            <div class="preset-row" style="margin-top:6px;">
+              <button type="button" class="btn btn-sm" data-tl-quick="stub_open">开路单枝节</button>
+              <button type="button" class="btn btn-sm" data-tl-quick="stub_short">短路单枝节</button>
+              <button type="button" class="btn btn-sm" data-tl-quick="qwave">λ/4 变换器</button>
+              <button id="btn-run-tl" type="button" class="btn btn-sm btn-primary" style="margin-left:auto;">生成传输线匹配</button>
+            </div>
+          </div>
+
+          <!-- Tab 4: Manual Add Component Palette -->
+          <div id="tab-manual" class="tab-panel">
+            <div class="palette-grid">
+              <button type="button" class="el-btn" data-add="series_L">
+                <span class="el-badge badge-series">串联</span>
+                <span>电感 L (nH)</span>
+              </button>
+              <button type="button" class="el-btn" data-add="series_C">
+                <span class="el-badge badge-series">串联</span>
+                <span>电容 C (pF)</span>
+              </button>
+              <button type="button" class="el-btn" data-add="series_R">
+                <span class="el-badge badge-series">串联</span>
+                <span>电阻 R (Ω)</span>
+              </button>
+              <button type="button" class="el-btn" data-add="shunt_L">
+                <span class="el-badge badge-shunt">并联</span>
+                <span>电感 L (nH)</span>
+              </button>
+              <button type="button" class="el-btn" data-add="shunt_C">
+                <span class="el-badge badge-shunt">并联</span>
+                <span>电容 C (pF)</span>
+              </button>
+              <button type="button" class="el-btn" data-add="tline">
+                <span class="el-badge badge-tl">传输线</span>
+                <span>串联线 θ (°)</span>
+              </button>
+              <button type="button" class="el-btn" data-add="stub_open">
+                <span class="el-badge badge-tl">开路枝节</span>
+                <span>并联开路 θ (°)</span>
+              </button>
+              <button type="button" class="el-btn" data-add="stub_short">
+                <span class="el-badge badge-tl">短路枝节</span>
+                <span>并联短路 θ (°)</span>
+              </button>
+            </div>
           </div>
         </section>
 
         <!-- Schematic + Element List -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">匹配电路拓扑与微调</h2>
+            <h2 class="card-title">匹配电路拓扑与元件 Q/数值微调</h2>
             <span id="el-count-badge" style="font-size:11px; color:var(--muted);">0 个元件</span>
           </div>
           <div id="schematic-wrap" class="schematic-wrap"></div>
@@ -502,7 +750,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ===================== Complex & RF Math Engine =====================
+    // ===================== Complex & 2x2 ABCD Matrix Math =====================
     const C = {
       add: (a, b) => ({ r: a.r + b.r, i: a.i + b.i }),
       sub: (a, b) => ({ r: a.r - b.r, i: a.i - b.i }),
@@ -517,6 +765,17 @@
       argDeg: a => (Math.atan2(a.i, a.r) * 180) / Math.PI
     };
 
+    const Mat2 = {
+      eye: () => ({ a: { r: 1, i: 0 }, b: { r: 0, i: 0 }, c: { r: 0, i: 0 }, d: { r: 1, i: 0 } }),
+      mul: (m1, m2) => ({
+        a: C.add(C.mul(m1.a, m2.a), C.mul(m1.b, m2.c)),
+        b: C.add(C.mul(m1.a, m2.b), C.mul(m1.b, m2.d)),
+        c: C.add(C.mul(m1.c, m2.a), C.mul(m1.d, m2.c)),
+        d: C.add(C.mul(m1.c, m2.b), C.mul(m1.d, m2.d))
+      })
+    };
+
+    // ===================== RF Engine (Q-Loss, ABCD, L/Pi/T, Phase, Touchstone) =====================
     const RFEngine = {
       zToGamma(Z, Z0) {
         const z = { r: Z.r / Z0, i: Z.i / Z0 };
@@ -528,133 +787,445 @@
         return { r: Math.max(0.05, z.r * Z0), i: z.i * Z0 };
       },
 
-      applyElement(Z, el, freqHz, Z0) {
+      elementImpedanceOrAdmittance(el, freqHz) {
         const w = 2 * Math.PI * freqHz;
+        const Q = el.q && el.q > 0 ? el.q : 0;
         if (el.type === 'series_L') {
-          const xl = w * (el.value * 1e-9);
-          return { r: Z.r, i: Z.i + xl };
+          const x = w * (el.value * 1e-9);
+          return { mode: 'Z', val: { r: Q > 0 ? Math.abs(x) / Q : 0, i: x } };
         }
         if (el.type === 'series_C') {
-          const cF = Math.max(1e-15, el.value * 1e-12);
-          const xc = -1 / (w * cF);
-          return { r: Z.r, i: Z.i + xc };
+          const x = -1 / (w * Math.max(1e-15, el.value * 1e-12));
+          return { mode: 'Z', val: { r: Q > 0 ? Math.abs(x) / Q : 0, i: x } };
         }
         if (el.type === 'series_R') {
-          return { r: Z.r + el.value, i: Z.i };
+          return { mode: 'Z', val: { r: el.value, i: 0 } };
         }
         if (el.type === 'shunt_L') {
-          const Y = C.inv(Z);
-          const lH = Math.max(1e-12, el.value * 1e-9);
-          const bl = -1 / (w * lH);
-          return C.inv({ r: Y.r, i: Y.i + bl });
+          const x = w * Math.max(1e-12, el.value * 1e-9);
+          const zBranch = { r: Q > 0 ? Math.abs(x) / Q : 0, i: x };
+          return { mode: 'Y', val: C.inv(zBranch) };
         }
         if (el.type === 'shunt_C') {
-          const Y = C.inv(Z);
-          const bc = w * (el.value * 1e-12);
-          return C.inv({ r: Y.r, i: Y.i + bc });
+          const x = -1 / (w * Math.max(1e-15, el.value * 1e-12));
+          const zBranch = { r: Q > 0 ? Math.abs(x) / Q : 0, i: x };
+          return { mode: 'Y', val: C.inv(zBranch) };
         }
-        if (el.type === 'tline') {
-          const Zc = el.zc || Z0;
-          const theta = (el.value * Math.PI) / 180;
-          const t = Math.tan(theta);
-          if (!Number.isFinite(t) || Math.abs(t) > 1e8) {
-            return C.div({ r: Zc * Zc, i: 0 }, Z);
-          }
-          const num = C.add(Z, { r: 0, i: Zc * t });
-          const den = C.add({ r: Zc, i: 0 }, C.mul({ r: 0, i: t }, Z));
-          const ratio = C.div(num, den);
-          return { r: Zc * ratio.r, i: Zc * ratio.i };
-        }
-        return Z;
+        return { mode: 'TL', val: null };
       },
 
-      // Sample smooth arc points in Gamma plane for each cascaded element
-      traceArc(Zstart, el, freqHz, Z0, steps = 40) {
+      elementABCD(el, freqHz, Z0, f0Hz) {
+        if (el.type === 'tline') {
+          const Zc = el.zc || Z0;
+          const thetaDeg = el.value * (freqHz / (f0Hz || freqHz));
+          const th = (thetaDeg * Math.PI) / 180;
+          const cosT = Math.cos(th), sinT = Math.sin(th);
+          return {
+            a: { r: cosT, i: 0 },
+            b: { r: 0, i: Zc * sinT },
+            c: { r: 0, i: sinT / Zc },
+            d: { r: cosT, i: 0 }
+          };
+        }
+        if (el.type === 'stub_open' || el.type === 'stub_short') {
+          const Zc = el.zc || Z0;
+          const thetaDeg = el.value * (freqHz / (f0Hz || freqHz));
+          const th = (thetaDeg * Math.PI) / 180;
+          let bStub;
+          if (el.type === 'stub_open') {
+            const t = Math.tan(th);
+            bStub = !Number.isFinite(t) || Math.abs(t) > 1e6 ? (t >= 0 ? 1e6 : -1e6) : t / Zc;
+          } else {
+            const t = Math.tan(th);
+            bStub = Math.abs(t) < 1e-6 ? -1e6 : -1 / (Zc * t);
+          }
+          return { a: { r: 1, i: 0 }, b: { r: 0, i: 0 }, c: { r: 0, i: bStub }, d: { r: 1, i: 0 } };
+        }
+        const ea = this.elementImpedanceOrAdmittance(el, freqHz);
+        if (ea.mode === 'Z') {
+          return { a: { r: 1, i: 0 }, b: ea.val, c: { r: 0, i: 0 }, d: { r: 1, i: 0 } };
+        }
+        return { a: { r: 1, i: 0 }, b: { r: 0, i: 0 }, c: ea.val, d: { r: 1, i: 0 } };
+      },
+
+      applyElement(Z, el, freqHz, Z0, f0Hz) {
+        const m = this.elementABCD(el, freqHz, Z0, f0Hz);
+        const num = C.add(C.mul(m.a, Z), m.b);
+        const den = C.add(C.mul(m.c, Z), m.d);
+        return C.div(num, den);
+      },
+
+      // Cascade ABCD from Port 1 (Source) -> Load (elements array is Load -> Source, so reverse)
+      networkABCD(elements, freqHz, Z0, f0Hz) {
+        let total = Mat2.eye();
+        for (let i = elements.length - 1; i >= 0; i--) {
+          total = Mat2.mul(total, this.elementABCD(elements[i], freqHz, Z0, f0Hz));
+        }
+        return total;
+      },
+
+      // Effective transducer S21 (Insertion Loss & Transmission Phase Shift)
+      evaluateTransfer(elements, ZL, freqHz, Z0, f0Hz) {
+        const m = this.networkABCD(elements, freqHz, Z0, f0Hz);
+        const numZ = C.add(C.mul(m.a, ZL), m.b);
+        const denZ = C.add(C.mul(m.c, ZL), m.d);
+        const Zin = C.div(numZ, denZ);
+
+        // S21_eff = 2 * sqrt(Z0 * RL) / (A*ZL + B + Z0*(C*ZL + D))
+        const RL = Math.max(1e-6, ZL.r);
+        const denom = C.add(numZ, { r: Z0 * denZ.r, i: Z0 * denZ.i });
+        const s21 = C.div({ r: 2 * Math.sqrt(Z0 * RL), i: 0 }, denom);
+        const s21Mag = C.abs(s21);
+        const ilDb = s21Mag > 1e-6 ? Math.max(0, -20 * Math.log10(Math.min(1, s21Mag))) : 60;
+        const phaseDeg = C.argDeg(s21);
+        return { Zin, s21, ilDb, phaseDeg };
+      },
+
+      traceArc(Zstart, el, freqHz, Z0, f0Hz, steps = 40) {
         const pts = [];
-        const w = 2 * Math.PI * freqHz;
+        const ea = this.elementImpedanceOrAdmittance(el, freqHz);
         for (let k = 0; k <= steps; k++) {
           const frac = k / steps;
           let Zk = Zstart;
-          if (el.type === 'series_L') {
-            Zk = { r: Zstart.r, i: Zstart.i + w * (el.value * 1e-9) * frac };
-          } else if (el.type === 'series_C') {
-            const xcTarget = -1 / (w * Math.max(1e-15, el.value * 1e-12));
-            Zk = { r: Zstart.r, i: Zstart.i + xcTarget * frac };
-          } else if (el.type === 'series_R') {
-            Zk = { r: Zstart.r + el.value * frac, i: Zstart.i };
-          } else if (el.type === 'shunt_L') {
+          if (ea.mode === 'Z') {
+            Zk = { r: Zstart.r + ea.val.r * frac, i: Zstart.i + ea.val.i * frac };
+          } else if (ea.mode === 'Y') {
             const Y = C.inv(Zstart);
-            const blTarget = -1 / (w * Math.max(1e-12, el.value * 1e-9));
-            Zk = C.inv({ r: Y.r, i: Y.i + blTarget * frac });
-          } else if (el.type === 'shunt_C') {
-            const Y = C.inv(Zstart);
-            const bcTarget = w * (el.value * 1e-12);
-            Zk = C.inv({ r: Y.r, i: Y.i + bcTarget * frac });
+            Zk = C.inv({ r: Y.r + ea.val.r * frac, i: Y.i + ea.val.i * frac });
           } else if (el.type === 'tline') {
-            Zk = this.applyElement(Zstart, { ...el, value: el.value * frac }, freqHz, Z0);
+            Zk = this.applyElement(Zstart, { ...el, value: el.value * frac }, freqHz, Z0, f0Hz);
+          } else if (el.type === 'stub_open' || el.type === 'stub_short') {
+            const Y = C.inv(Zstart);
+            const Zc = el.zc || Z0;
+            const thetaDeg = el.value * (freqHz / (f0Hz || freqHz)) * frac;
+            const th = (thetaDeg * Math.PI) / 180;
+            if (el.type === 'stub_open') {
+              const t = Math.tan(th);
+              if (Math.abs(Math.cos(th)) < 1e-4) {
+                Zk = { r: 0, i: 0 };
+              } else {
+                Zk = C.inv({ r: Y.r, i: Y.i + t / Zc });
+              }
+            } else {
+              // Short stub starts from short circuit (0 Ohm) at theta=0 -> sweep from 1e-3 to el.value
+              const thSafe = Math.max(1e-3, th);
+              const t = Math.tan(thSafe);
+              if (Math.abs(Math.sin(thSafe)) < 1e-4) {
+                Zk = { r: 0, i: 0 };
+              } else {
+                Zk = C.inv({ r: Y.r, i: Y.i - 1 / (Zc * t) });
+              }
+            }
           }
           pts.push(this.zToGamma(Zk, Z0));
         }
         return pts;
       },
 
-      // Analytical 2-element lossless L-network synthesis (Low-pass or High-pass)
-      autoLMatch(ZL, Z0, freqHz, topology = 'LP') {
+      _makeSeries(X, w, defaultQL, defaultQC, suffix) {
+        if (Math.abs(X) < 1e-4) return null;
+        if (X > 0) {
+          return { id: 'el_' + Date.now() + '_' + suffix, type: 'series_L', value: Number(((X / w) * 1e9).toFixed(2)), q: defaultQL };
+        }
+        return { id: 'el_' + Date.now() + '_' + suffix, type: 'series_C', value: Number(((-1 / (w * X)) * 1e12).toFixed(2)), q: defaultQC };
+      },
+
+      _makeShunt(B, w, defaultQL, defaultQC, suffix) {
+        if (Math.abs(B) < 1e-6) return null;
+        if (B > 0) {
+          return { id: 'el_' + Date.now() + '_' + suffix, type: 'shunt_C', value: Number(((B / w) * 1e12).toFixed(2)), q: defaultQC };
+        }
+        return { id: 'el_' + Date.now() + '_' + suffix, type: 'shunt_L', value: Number(((-1 / (w * B)) * 1e9).toFixed(2)), q: defaultQL };
+      },
+
+      autoLMatch(ZL, Z0, freqHz, topology = 'LP', qL = 0, qC = 0) {
         const w = 2 * Math.PI * freqHz;
         const RL = Math.max(0.1, ZL.r);
         const XL = ZL.i;
         const results = [];
-
-        const makeSeries = (X) => {
-          if (Math.abs(X) < 1e-4) return null;
-          if (X > 0) return { id: 'el_' + Date.now() + '_s', type: 'series_L', value: Number(((X / w) * 1e9).toFixed(2)) };
-          return { id: 'el_' + Date.now() + '_s', type: 'series_C', value: Number(((-1 / (w * X)) * 1e12).toFixed(2)) };
-        };
-        const makeShunt = (B) => {
-          if (Math.abs(B) < 1e-6) return null;
-          if (B > 0) return { id: 'el_' + Date.now() + '_p', type: 'shunt_C', value: Number(((B / w) * 1e12).toFixed(2)) };
-          return { id: 'el_' + Date.now() + '_p', type: 'shunt_L', value: Number(((-1 / (w * B)) * 1e9).toFixed(2)) };
-        };
-
         if (Math.abs(RL - Z0) < 0.05) {
-          const s = makeSeries(-XL);
+          const s = this._makeSeries(-XL, w, qL, qC, 's');
           return s ? [s] : [];
         }
-
         if (RL < Z0) {
-          // Series first, then Shunt
           const Q = Math.sqrt(Z0 / RL - 1);
           const sign = topology === 'LP' ? 1 : -1;
           const Xseries = sign * Q * RL - XL;
           const Bshunt = sign * (Q / Z0);
-          const e1 = makeSeries(Xseries);
-          const e2 = makeShunt(Bshunt);
+          const e1 = this._makeSeries(Xseries, w, qL, qC, '1');
+          const e2 = this._makeShunt(Bshunt, w, qL, qC, '2');
           if (e1) results.push(e1);
           if (e2) results.push(e2);
         } else {
-          // RL > Z0: Shunt first, then Series
           const YL = C.inv(ZL);
           const Rp = 1 / YL.r;
           const Q = Math.sqrt(Math.max(0, Rp / Z0 - 1));
           const sign = topology === 'LP' ? 1 : -1;
           const Bshunt = sign * (Q / Rp) - YL.i;
           const Xseries = sign * Q * Z0;
-          const e1 = makeShunt(Bshunt);
-          const e2 = makeSeries(Xseries);
+          const e1 = this._makeShunt(Bshunt, w, qL, qC, '1');
+          const e2 = this._makeSeries(Xseries, w, qL, qC, '2');
           if (e1) results.push(e1);
           if (e2) results.push(e2);
         }
         return results;
+      },
+
+      // Exact Phase-Shift Impedance Matching (Pi or T network)
+      autoPhaseMatch(ZL, Z0, freqHz, targetPhaseDeg, topology = 'PI', qL = 0, qC = 0) {
+        const w = 2 * Math.PI * freqHz;
+        let phiDeg = targetPhaseDeg;
+        if (Math.abs(phiDeg) < 5) phiDeg = phiDeg >= 0 ? 5 : -5;
+        if (Math.abs(phiDeg) > 175) phiDeg = phiDeg >= 0 ? 175 : -175;
+        const results = [];
+
+        if (topology === 'T') {
+          // Core T-network matches R1 = Z0 to R2 = RL, absorbing -XL into load-side series element X3
+          const R1 = Z0;
+          const R2 = Math.max(0.1, ZL.r);
+          const phi = (phiDeg * Math.PI) / 180;
+          const sinP = Math.sin(phi), cosP = Math.cos(phi);
+          const B2 = -sinP / Math.sqrt(R1 * R2);
+          const X1 = (1 - Math.sqrt(R1 / R2) * cosP) / B2;
+          const X3core = (1 - Math.sqrt(R2 / R1) * cosP) / B2;
+          const X3 = X3core - ZL.i;
+
+          // Order: Load -> Source: X3, B2, X1
+          const e3 = this._makeSeries(X3, w, qL, qC, 't3');
+          const e2 = this._makeShunt(B2, w, qL, qC, 't2');
+          const e1 = this._makeSeries(X1, w, qL, qC, 't1');
+          if (e3) results.push(e3);
+          if (e2) results.push(e2);
+          if (e1) results.push(e1);
+        } else {
+          // Core Pi-network matches R1 = Z0 to R2 = Rp = 1/GL, absorbing -BL into load-side shunt B3
+          // Compensate load admittance phase angle so angle(S21_eff) equals targetPhaseDeg!
+          const YL = C.inv(ZL);
+          const R1 = Z0;
+          const R2 = 1 / Math.max(1e-6, YL.r);
+          const loadAngDeg = C.argDeg(YL);
+          let corePhiDeg = phiDeg - loadAngDeg;
+          // Wrap into (-180, 180) and avoid sin(phi) == 0
+          while (corePhiDeg <= -180) corePhiDeg += 360;
+          while (corePhiDeg > 180) corePhiDeg -= 360;
+          if (Math.abs(corePhiDeg) < 4) corePhiDeg = corePhiDeg >= 0 ? 4 : -4;
+          if (Math.abs(corePhiDeg) > 176) corePhiDeg = corePhiDeg >= 0 ? 176 : -176;
+
+          const phi = (corePhiDeg * Math.PI) / 180;
+          const sinP = Math.sin(phi), cosP = Math.cos(phi);
+          const X2 = -Math.sqrt(R1 * R2) * sinP;
+          const B1 = (1 - Math.sqrt(R2 / R1) * cosP) / X2;
+          const B3core = (1 - Math.sqrt(R1 / R2) * cosP) / X2;
+          const B3 = B3core - YL.i;
+
+          // Order: Load -> Source: B3, X2, B1
+          const e3 = this._makeShunt(B3, w, qL, qC, 'p3');
+          const e2 = this._makeSeries(X2, w, qL, qC, 'p2');
+          const e1 = this._makeShunt(B1, w, qL, qC, 'p1');
+          if (e3) results.push(e3);
+          if (e2) results.push(e2);
+          if (e1) results.push(e1);
+        }
+        return results;
+      },
+
+      // Q-based Pi / T Matching (virtual resistance method)
+      autoPiTQMatch(ZL, Z0, freqHz, targetQ = 3.0, topology = 'PI', band = 'LP', qL = 0, qC = 0) {
+        const w = 2 * Math.PI * freqHz;
+        const sign = band === 'LP' ? 1 : -1;
+        const results = [];
+
+        if (topology === 'PI') {
+          const YL = C.inv(ZL);
+          const R1 = Z0;
+          const R2 = 1 / Math.max(1e-6, YL.r);
+          const Rmax = Math.max(R1, R2), Rmin = Math.min(R1, R2);
+          const Qmin = Math.sqrt(Rmax / Rmin - 1);
+          const Q = Math.max(targetQ, Qmin + 0.35);
+          const Rv = Rmax / (1 + Q * Q);
+          const Q1 = Math.sqrt(Math.max(0, R1 / Rv - 1));
+          const Q2 = Math.sqrt(Math.max(0, R2 / Rv - 1));
+
+          const B1 = sign * (Q1 / R1);
+          const B3 = sign * (Q2 / R2) - YL.i;
+          const X2 = sign * Rv * (Q1 + Q2);
+
+          const e3 = this._makeShunt(B3, w, qL, qC, 'pq3');
+          const e2 = this._makeSeries(X2, w, qL, qC, 'pq2');
+          const e1 = this._makeShunt(B1, w, qL, qC, 'pq1');
+          if (e3) results.push(e3);
+          if (e2) results.push(e2);
+          if (e1) results.push(e1);
+        } else {
+          const R1 = Z0;
+          const R2 = Math.max(0.1, ZL.r);
+          const Rmax = Math.max(R1, R2), Rmin = Math.min(R1, R2);
+          const Qmin = Math.sqrt(Rmax / Rmin - 1);
+          const Q = Math.max(targetQ, Qmin + 0.35);
+          const Rv = Rmin * (1 + Q * Q);
+          const Q1 = Math.sqrt(Math.max(0, Rv / R1 - 1));
+          const Q2 = Math.sqrt(Math.max(0, Rv / R2 - 1));
+
+          const X1 = sign * Q1 * R1;
+          const X3 = sign * Q2 * R2 - ZL.i;
+          const B2 = sign * ((Q1 + Q2) / Rv);
+
+          const e3 = this._makeSeries(X3, w, qL, qC, 'tq3');
+          const e2 = this._makeShunt(B2, w, qL, qC, 'tq2');
+          const e1 = this._makeSeries(X1, w, qL, qC, 'tq1');
+          if (e3) results.push(e3);
+          if (e2) results.push(e2);
+          if (e1) results.push(e1);
+        }
+        return results;
+      },
+
+      // Transmission-Line Matching Synthesis: Single-Stub (Open / Short) & Quarter-Wave Transformer
+      autoTLMatch(ZL, Z0, freqHz, mode = 'stub_open', Zc = 50) {
+        const lineZc = Zc > 0 ? Zc : Z0;
+        const results = [];
+
+        if (mode === 'qwave') {
+          // 1. Rotate ZL along a Z0 line until it lands on the real axis (angle(Gamma) = 0 or 180 deg)
+          const G = this.zToGamma(ZL, Z0);
+          const angDeg = C.argDeg(G); // -180..180
+          // Clockwise rotation reduces angle by 2 * theta1
+          let th1 = (angDeg / 2) % 90;
+          if (th1 < 0) th1 += 90;
+          let Z1 = ZL;
+          if (th1 > 0.2) {
+            const e1 = { id: 'el_' + Date.now() + '_tl1', type: 'tline', value: Number(th1.toFixed(1)), zc: Z0, q: 0 };
+            results.push(e1);
+            Z1 = this.applyElement(ZL, e1, freqHz, Z0, freqHz);
+          }
+          const R1 = Math.max(0.2, Z1.r);
+          const Zq = Math.sqrt(Z0 * R1);
+          results.push({ id: 'el_' + Date.now() + '_qw', type: 'tline', value: 90.0, zc: Number(Zq.toFixed(1)), q: 0 });
+          return results;
+        }
+
+        // Single-stub matching using characteristic impedance lineZc (default Z0)
+        // Rotate ZL along lineZc until Re(Y(d)) = 1/Z0
+        const rL = Math.max(0.05, ZL.r) / lineZc;
+        const xL = ZL.i / lineZc;
+        const gTarget = lineZc / Z0; // normalized target conductance (1.0 when lineZc == Z0)
+        // Solve Re(y(d)) = gTarget -> (rL - gTarget)*t^2 - 2*gTarget*xL*t + (rL - gTarget*(rL^2 + xL^2)) = 0
+        const A = rL - gTarget;
+        const B = -2 * gTarget * xL;
+        const Ccoef = rL - gTarget * (rL * rL + xL * xL);
+        let tCandidates = [];
+        if (Math.abs(A) < 1e-9) {
+          if (Math.abs(B) > 1e-9) tCandidates.push(-Ccoef / B);
+        } else {
+          const disc = B * B - 4 * A * Ccoef;
+          if (disc >= 0) {
+            const sq = Math.sqrt(disc);
+            tCandidates.push((-B + sq) / (2 * A), (-B - sq) / (2 * A));
+          }
+        }
+        // Fallback: if lineZc != Z0 cannot reach gTarget, fall back to Z0 line
+        if (tCandidates.length === 0) {
+          return this.autoTLMatch(ZL, Z0, freqHz, mode, Z0);
+        }
+
+        const toDeg180 = (t) => {
+          let d = (Math.atan(t) * 180) / Math.PI;
+          if (d < 0) d += 180;
+          return d;
+        };
+        const degs = tCandidates.map(toDeg180).sort((a, b) => a - b);
+        const thD = degs[0];
+
+        let Z1 = ZL;
+        if (thD > 0.2) {
+          const eLine = { id: 'el_' + Date.now() + '_tld', type: 'tline', value: Number(thD.toFixed(1)), zc: lineZc, q: 0 };
+          results.push(eLine);
+          Z1 = this.applyElement(ZL, eLine, freqHz, Z0, freqHz);
+        }
+
+        const Y1 = C.inv(Z1);
+        const bNeed = -Y1.i; // physical susceptance needed (S)
+        if (Math.abs(bNeed) > 1e-6) {
+          let thS;
+          if (mode === 'stub_open') {
+            // bStub = tan(thS) / lineZc = bNeed -> tan(thS) = bNeed * lineZc
+            thS = (Math.atan(bNeed * lineZc) * 180) / Math.PI;
+          } else {
+            // bStub = -1 / (lineZc * tan(thS)) = bNeed -> tan(thS) = -1 / (bNeed * lineZc)
+            thS = (Math.atan(-1 / (bNeed * lineZc)) * 180) / Math.PI;
+          }
+          if (thS <= 0) thS += 180;
+          results.push({
+            id: 'el_' + Date.now() + '_stub',
+            type: mode === 'stub_open' ? 'stub_open' : 'stub_short',
+            value: Number(thS.toFixed(1)),
+            zc: lineZc,
+            q: 0
+          });
+        }
+        return results;
+      },
+
+      // Touchstone (.s1p) Parser supporting HZ/KHZ/MHZ/GHZ and RI/MA/DB
+      parseS1P(text) {
+        let freqMult = 1e9;
+        let fmt = 'MA';
+        let Z0 = 50;
+        const points = [];
+        const lines = text.split(/\r?\n/);
+
+        for (let raw of lines) {
+          const line = raw.split('!')[0].trim();
+          if (!line) continue;
+          if (line.startsWith('#')) {
+            const parts = line.slice(1).trim().toUpperCase().split(/\s+/);
+            for (let i = 0; i < parts.length; i++) {
+              const p = parts[i];
+              if (p === 'HZ') freqMult = 1;
+              else if (p === 'KHZ') freqMult = 1e3;
+              else if (p === 'MHZ') freqMult = 1e6;
+              else if (p === 'GHZ') freqMult = 1e9;
+              else if (p === 'RI' || p === 'MA' || p === 'DB') fmt = p;
+              else if (p === 'R' && parts[i + 1]) {
+                const rVal = parseFloat(parts[i + 1]);
+                if (rVal > 0) Z0 = rVal;
+              }
+            }
+            continue;
+          }
+          const nums = line.split(/\s+/).map(Number);
+          if (nums.length >= 3 && nums.slice(0, 3).every(Number.isFinite)) {
+            const freqHz = nums[0] * freqMult;
+            const v1 = nums[1], v2 = nums[2];
+            let G;
+            if (fmt === 'RI') {
+              G = { r: v1, i: v2 };
+            } else if (fmt === 'MA') {
+              const rad = (v2 * Math.PI) / 180;
+              G = { r: v1 * Math.cos(rad), i: v1 * Math.sin(rad) };
+            } else {
+              const mag = Math.pow(10, v1 / 20);
+              const rad = (v2 * Math.PI) / 180;
+              G = { r: mag * Math.cos(rad), i: mag * Math.sin(rad) };
+            }
+            const Z = this.gammaToZ(G, Z0);
+            points.push({ freqHz, G, Z });
+          }
+        }
+        points.sort((a, b) => a.freqHz - b.freqHz);
+        return { Z0, fmt, points };
       }
     };
 
     const ELEMENT_META = {
-      series_L: { label: '串联电感 L', unit: 'nH', defaultVal: 6.5, min: 0.1, max: 100, step: 0.1, color: '#fb7185', badge: '串联', badgeCls: 'badge-series' },
-      series_C: { label: '串联电容 C', unit: 'pF', defaultVal: 5.0, min: 0.1, max: 100, step: 0.1, color: '#f472b6', badge: '串联', badgeCls: 'badge-series' },
-      series_R: { label: '串联电阻 R', unit: 'Ω',  defaultVal: 10.0, min: 0.5, max: 200, step: 0.5, color: '#a78bfa', badge: '串联', badgeCls: 'badge-series' },
-      shunt_L:  { label: '并联电感 L', unit: 'nH', defaultVal: 8.0, min: 0.1, max: 100, step: 0.1, color: '#38bdf8', badge: '并联', badgeCls: 'badge-shunt' },
-      shunt_C:  { label: '并联电容 C', unit: 'pF', defaultVal: 3.2, min: 0.1, max: 100, step: 0.1, color: '#22d3ee', badge: '并联', badgeCls: 'badge-shunt' },
-      tline:    { label: '传输线 TL',  unit: '°',  defaultVal: 30.0, min: 1, max: 180, step: 1, color: '#fbbf24', badge: '传输线', badgeCls: 'badge-tl' }
+      series_L: { label: '串联电感 L', unit: 'nH', defaultVal: 6.5, min: 0.05, max: 120, step: 0.05, color: '#fb7185', badge: '串联', badgeCls: 'badge-series', hasQ: true },
+      series_C: { label: '串联电容 C', unit: 'pF', defaultVal: 5.0, min: 0.05, max: 120, step: 0.05, color: '#f472b6', badge: '串联', badgeCls: 'badge-series', hasQ: true },
+      series_R: { label: '串联电阻 R', unit: 'Ω',  defaultVal: 10.0, min: 0.5, max: 200, step: 0.5, color: '#a78bfa', badge: '串联', badgeCls: 'badge-series', hasQ: false },
+      shunt_L:  { label: '并联电感 L', unit: 'nH', defaultVal: 8.0, min: 0.05, max: 120, step: 0.05, color: '#38bdf8', badge: '并联', badgeCls: 'badge-shunt', hasQ: true },
+      shunt_C:  { label: '并联电容 C', unit: 'pF', defaultVal: 3.2, min: 0.05, max: 120, step: 0.05, color: '#22d3ee', badge: '并联', badgeCls: 'badge-shunt', hasQ: true },
+      tline:      { label: '串联传输线 TL', unit: '°', defaultVal: 30.0, min: 0.5, max: 180, step: 0.5, color: '#fbbf24', badge: '传输线', badgeCls: 'badge-tl', hasQ: false, hasZc: true },
+      stub_open:  { label: '开路短截线',   unit: '°', defaultVal: 45.0, min: 0.5, max: 179.5, step: 0.5, color: '#34d399', badge: '开路枝节', badgeCls: 'badge-tl', hasQ: false, hasZc: true },
+      stub_short: { label: '短路短截线',   unit: '°', defaultVal: 45.0, min: 0.5, max: 179.5, step: 0.5, color: '#fb923c', badge: '短路枝节', badgeCls: 'badge-tl', hasQ: false, hasZc: true }
     };
 
     // ===================== App State =====================
@@ -664,15 +1235,41 @@
       Z0: 50,
       RL: 25,
       XL: -40,
+      defaultQL: 0,
+      defaultQC: 0,
+      tlEr: 1.0,
+      lockInputPoint: true,
       showZGrid: true,
       showYGrid: true,
       showVSWR: true,
       selectedId: null,
-      elements: []
+      elements: [],
+      s1p: null, // { name, Z0, points: [{freqHz, G, Z}] }
+      s1pIndex: 0
     };
 
     function getFreqHz() {
       return state.freqVal * (state.freqUnit === 'GHz' ? 1e9 : 1e6);
+    }
+
+    function degToPhysMm(deg, freqHz = getFreqHz(), er = state.tlEr) {
+      const c0 = 299792458; // m/s
+      const lambdaM = c0 / (Math.max(1, freqHz) * Math.sqrt(Math.max(1, er)));
+      return (deg / 360) * lambdaM * 1000;
+    }
+
+    function physMmToDeg(mm, freqHz = getFreqHz(), er = state.tlEr) {
+      const c0 = 299792458;
+      const lambdaMm = (c0 / (Math.max(1, freqHz) * Math.sqrt(Math.max(1, er)))) * 1000;
+      return (mm / lambdaMm) * 360;
+    }
+
+    function updateLambdaInfo() {
+      const el = document.getElementById('tl-lambda-info');
+      if (!el) return;
+      const qwMm = degToPhysMm(90);
+      const vf = 1 / Math.sqrt(Math.max(1, state.tlEr));
+      el.textContent = `当前 λ/4 = ${qwMm.toFixed(1)} mm · 速度因子 vf = ${vf.toFixed(2)} (εr=${state.tlEr})`;
     }
 
     let toastTimer = null;
@@ -681,20 +1278,22 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
-    function evaluateChain(freqHz = getFreqHz()) {
-      let Z = { r: Math.max(0.05, state.RL), i: state.XL };
+    function evaluateChain(freqHz = getFreqHz(), customZL = null) {
+      const f0 = getFreqHz();
+      let Z = customZL ? { ...customZL } : { r: Math.max(0.05, state.RL), i: state.XL };
       const nodes = [{ Z: { ...Z }, G: RFEngine.zToGamma(Z, state.Z0), label: 'Z_L' }];
       const arcs = [];
       for (const el of state.elements) {
-        const pts = RFEngine.traceArc(Z, el, freqHz, state.Z0, 44);
-        Z = RFEngine.applyElement(Z, el, freqHz, state.Z0);
+        const pts = RFEngine.traceArc(Z, el, freqHz, state.Z0, f0, el.type.startsWith('stub_') ? 120 : 40);
+        Z = RFEngine.applyElement(Z, el, freqHz, state.Z0, f0);
         arcs.push({ el, pts, color: ELEMENT_META[el.type].color });
         nodes.push({ Z: { ...Z }, G: RFEngine.zToGamma(Z, state.Z0), label: el.type });
       }
-      return { Zfinal: Z, nodes, arcs };
+      const transfer = RFEngine.evaluateTransfer(state.elements, nodes[0].Z, freqHz, state.Z0, f0);
+      return { Zfinal: transfer.Zin, nodes, arcs, transfer };
     }
 
     // ===================== Smith Chart Drawing =====================
@@ -713,11 +1312,9 @@
       const R = size * 0.44;
       const toXY = (g) => ({ x: cx + g.r * R, y: cy - g.i * R });
 
-      // Background
       ctx.fillStyle = '#090f1d';
       ctx.fillRect(0, 0, size, size);
 
-      // Clip inside unit circle for grids
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -725,72 +1322,48 @@
       ctx.fill();
       ctx.clip();
 
-      // Admittance Grid (Y - blue/cyan dashed)
       if (state.showYGrid) {
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
         ctx.lineWidth = 1;
-        const gVals = [0.2, 0.5, 1, 2, 5];
-        for (const g of gVals) {
+        for (const g of [0.2, 0.5, 1, 2, 5]) {
           const rad = R / (1 + g);
-          const centerX = cx - (g / (1 + g)) * R;
           ctx.beginPath();
-          ctx.arc(centerX, cy, rad, 0, Math.PI * 2);
+          ctx.arc(cx - (g / (1 + g)) * R, cy, rad, 0, Math.PI * 2);
           ctx.stroke();
         }
-        const bVals = [0.2, 0.5, 1, 2, 5];
-        for (const b of bVals) {
+        for (const b of [0.2, 0.5, 1, 2, 5]) {
           const rad = R / b;
-          ctx.beginPath();
-          ctx.arc(cx - R, cy - rad, rad, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(cx - R, cy + rad, rad, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx - R, cy - rad, rad, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx - R, cy + rad, rad, 0, Math.PI * 2); ctx.stroke();
         }
       }
 
-      // Impedance Grid (Z - red/amber)
       if (state.showZGrid) {
         ctx.strokeStyle = 'rgba(248, 113, 113, 0.28)';
         ctx.lineWidth = 1;
-        const rVals = [0.2, 0.5, 1, 2, 5];
-        for (const r of rVals) {
+        for (const r of [0.2, 0.5, 1, 2, 5]) {
           const rad = R / (1 + r);
-          const centerX = cx + (r / (1 + r)) * R;
           ctx.beginPath();
-          ctx.arc(centerX, cy, rad, 0, Math.PI * 2);
+          ctx.arc(cx + (r / (1 + r)) * R, cy, rad, 0, Math.PI * 2);
           ctx.stroke();
         }
-        const xVals = [0.2, 0.5, 1, 2, 5];
-        for (const x of xVals) {
+        for (const x of [0.2, 0.5, 1, 2, 5]) {
           const rad = R / x;
-          ctx.beginPath();
-          ctx.arc(cx + R, cy - rad, rad, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(cx + R, cy + rad, rad, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx + R, cy - rad, rad, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx + R, cy + rad, rad, 0, Math.PI * 2); ctx.stroke();
         }
       }
 
-      // Horizontal real axis
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx - R, cy);
-      ctx.lineTo(cx + R, cy);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
 
-      // Highlight r=1 circle slightly brighter
       if (state.showZGrid) {
         ctx.strokeStyle = 'rgba(251, 146, 60, 0.48)';
         ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.arc(cx + R * 0.5, cy, R * 0.5, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + R * 0.5, cy, R * 0.5, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // Center 50 Ohm Target Crosshair
       ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -798,11 +1371,39 @@
       ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7);
       ctx.stroke();
 
+      // If S1P imported, draw full broadband raw trace (dashed green) & matched trace (solid cyan)
+      if (state.s1p && state.s1p.points.length > 1) {
+        const f0 = getFreqHz();
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        state.s1p.points.forEach((pt, idx) => {
+          const p = toXY(pt.G);
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (state.elements.length > 0) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          state.s1p.points.forEach((pt, idx) => {
+            const { Zin } = RFEngine.evaluateTransfer(state.elements, pt.Z, pt.freqHz, state.Z0, f0);
+            const p = toXY(RFEngine.zToGamma(Zin, state.Z0));
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+        }
+      }
+
       const { nodes, arcs } = evaluateChain();
       const finalG = nodes[nodes.length - 1].G;
       const finalMag = C.abs(finalG);
 
-      // Constant VSWR Circle for final point
       if (state.showVSWR && finalMag > 0.01 && finalMag < 0.999) {
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
         ctx.setLineDash([4, 4]);
@@ -813,7 +1414,6 @@
         ctx.setLineDash([]);
       }
 
-      // Draw Matching Arcs
       arcs.forEach((arc) => {
         ctx.strokeStyle = arc.color;
         ctx.lineWidth = arc.el.id === state.selectedId ? 3.5 : 2.6;
@@ -826,7 +1426,6 @@
         ctx.stroke();
       });
 
-      // Draw Intermediate Nodes
       nodes.forEach((n, idx) => {
         const p = toXY(n.G);
         const isFirst = idx === 0;
@@ -842,14 +1441,12 @@
 
       ctx.restore();
 
-      // Outer Unit Circle Rim
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Axis Labels
       ctx.fillStyle = '#94a3b8';
       ctx.font = '11px -apple-system, sans-serif';
       ctx.textAlign = 'center';
@@ -881,65 +1478,104 @@
       const plotH = h - padT - padB;
       const minDb = -40, maxDb = 0;
 
-      // Grid lines (-10, -20, -30 dB)
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
       ctx.fillStyle = '#64748b';
       ctx.font = '10px -apple-system, sans-serif';
       ctx.textAlign = 'right';
       for (const db of [0, -10, -20, -30, -40]) {
         const y = padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(w - padR, y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
         ctx.fillText(db + 'dB', padL - 4, y + 3);
       }
 
-      // -10 dB reference highlight
       const y10 = padT + ((maxDb - (-10)) / (maxDb - minDb)) * plotH;
       ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
       ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(padL, y10); ctx.lineTo(w - padR, y10);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, y10); ctx.lineTo(w - padR, y10); ctx.stroke();
       ctx.setLineDash([]);
 
-      // Center frequency line
       const f0 = getFreqHz();
-      const fStart = f0 * 0.5;
-      const fEnd = f0 * 1.5;
-      const cx = padL + plotW * 0.5;
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
-      ctx.beginPath();
-      ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB);
-      ctx.stroke();
+      let fStart = f0 * 0.5, fEnd = f0 * 1.5;
 
-      // Sweep curve
-      const samples = 80;
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i <= samples; i++) {
-        const frac = i / samples;
-        const f = fStart + (fEnd - fStart) * frac;
-        const { Zfinal } = evaluateChain(f);
-        const mag = Math.max(1e-4, C.abs(RFEngine.zToGamma(Zfinal, state.Z0)));
-        const db = Math.max(minDb, Math.min(maxDb, 20 * Math.log10(mag)));
-        const x = padL + frac * plotW;
-        const y = padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      if (state.s1p && state.s1p.points.length > 1) {
+        const pts = state.s1p.points;
+        fStart = pts[0].freqHz;
+        fEnd = pts[pts.length - 1].freqHz;
+        document.getElementById('sweep-title').textContent = '实测 .s1p 宽带对比 |S11| (虚线=匹配前, 蓝线=匹配后)';
+
+        // Raw S1P trace (dashed green)
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.6)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          const frac = (pt.freqHz - fStart) / Math.max(1, fEnd - fStart);
+          const db = Math.max(minDb, Math.min(maxDb, 20 * Math.log10(Math.max(1e-4, C.abs(pt.G)))));
+          const x = padL + frac * plotW;
+          const y = padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Matched S1P trace (solid cyan)
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          const frac = (pt.freqHz - fStart) / Math.max(1, fEnd - fStart);
+          const { Zin } = RFEngine.evaluateTransfer(state.elements, pt.Z, pt.freqHz, state.Z0, f0);
+          const mag = Math.max(1e-4, C.abs(RFEngine.zToGamma(Zin, state.Z0)));
+          const db = Math.max(minDb, Math.min(maxDb, 20 * Math.log10(mag)));
+          const x = padL + frac * plotW;
+          const y = padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Selected frequency marker
+        const selFrac = (f0 - fStart) / Math.max(1, fEnd - fStart);
+        const mx = padL + selFrac * plotW;
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+        ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, h - padB); ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${(fStart / 1e6).toFixed(0)}M`, padL + 10, h - 7);
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(`f₀=${(f0 / 1e6).toFixed(1)}M`, Math.min(w - 36, Math.max(padL + 36, mx)), h - 7);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${(fEnd / 1e6).toFixed(0)}M`, w - padR - 14, h - 7);
+      } else {
+        document.getElementById('sweep-title').textContent = '频响扫频曲线 |S11| (0.5f₀ ~ 1.5f₀)';
+        const cx = padL + plotW * 0.5;
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+
+        const samples = 80;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const frac = i / samples;
+          const f = fStart + (fEnd - fStart) * frac;
+          const { Zfinal } = evaluateChain(f);
+          const mag = Math.max(1e-4, C.abs(RFEngine.zToGamma(Zfinal, state.Z0)));
+          const db = Math.max(minDb, Math.min(maxDb, 20 * Math.log10(mag)));
+          const x = padL + frac * plotW;
+          const y = padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${(state.freqVal * 0.5).toFixed(0)}`, padL, h - 7);
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(`f₀=${state.freqVal} ${state.freqUnit}`, cx, h - 7);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${(state.freqVal * 1.5).toFixed(0)}`, w - padR - 10, h - 7);
       }
-      ctx.stroke();
-
-      // X-axis labels
-      ctx.fillStyle = '#94a3b8';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${(state.freqVal * 0.5).toFixed(0)}`, padL, h - 7);
-      ctx.fillStyle = '#facc15';
-      ctx.fillText(`f₀=${state.freqVal} ${state.freqUnit}`, cx, h - 7);
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillText(`${(state.freqVal * 1.5).toFixed(0)}`, w - padR - 10, h - 7);
     }
 
     // ===================== Schematic SVG Renderer =====================
@@ -948,17 +1584,14 @@
       const count = state.elements.length;
       const stepW = 86;
       const totalW = Math.max(300, 140 + count * stepW);
-      const yTop = 34, yBot = 86;
+      const yTop = 34, yBot = 88;
 
-      let svg = `<svg width="${totalW}" height="108" viewBox="0 0 ${totalW} 108" xmlns="http://www.w3.org/2000/svg">`;
-      // Ground rail
+      let svg = `<svg width="${totalW}" height="110" viewBox="0 0 ${totalW} 110" xmlns="http://www.w3.org/2000/svg">`;
       svg += `<line x1="22" y1="${yBot}" x2="${totalW - 22}" y2="${yBot}" stroke="#475569" stroke-width="2" />`;
-      // Source Port (left)
       svg += `<rect x="10" y="20" width="44" height="28" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />`;
       svg += `<text x="32" y="38" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle">Port 1</text>`;
       svg += `<line x1="32" y1="48" x2="32" y2="${yBot}" stroke="#475569" stroke-width="1.5" />`;
 
-      // Elements drawn from Source (left) -> Load (right), so reverse cascade order!
       const ordered = [...state.elements].reverse();
       let curX = 54;
       if (ordered.length === 0) {
@@ -968,29 +1601,48 @@
           const meta = ELEMENT_META[el.type];
           const nextX = curX + stepW;
           const midX = (curX + nextX) / 2;
-          const isShunt = el.type.startsWith('shunt_');
+          const isShunt = el.type.startsWith('shunt_') || el.type.startsWith('stub_');
+          const isOpenStub = el.type === 'stub_open';
+          const extraTag = meta.hasQ && el.q > 0 ? `Q=${el.q}` : (meta.hasZc ? `${el.zc || state.Z0}Ω` : '');
           if (isShunt) {
             svg += `<line x1="${curX}" y1="${yTop}" x2="${nextX}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
             svg += `<line x1="${midX}" y1="${yTop}" x2="${midX}" y2="48" stroke="${meta.color}" stroke-width="2" />`;
-            svg += `<rect x="${midX - 24}" y="48" width="48" height="24" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
-            svg += `<text x="${midX}" y="64" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">${el.value}${meta.unit}</text>`;
-            svg += `<line x1="${midX}" y1="72" x2="${midX}" y2="${yBot}" stroke="${meta.color}" stroke-width="2" />`;
+            if (meta.hasZc) {
+              const physMm = degToPhysMm(el.value).toFixed(1);
+              svg += `<rect x="${midX - 30}" y="46" width="60" height="30" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
+              svg += `<text x="${midX}" y="59" fill="#f8fafc" font-size="9.5" font-weight="700" text-anchor="middle">${el.value}°</text>`;
+              svg += `<text x="${midX}" y="71" fill="#fcd34d" font-size="8.5" font-weight="600" text-anchor="middle">${physMm}mm</text>`;
+              if (isOpenStub) {
+                svg += `<circle cx="${midX}" cy="80" r="2.5" fill="none" stroke="${meta.color}" stroke-width="1.6" />`;
+              } else {
+                svg += `<line x1="${midX}" y1="76" x2="${midX}" y2="${yBot}" stroke="${meta.color}" stroke-width="2" />`;
+              }
+            } else {
+              svg += `<rect x="${midX - 26}" y="48" width="52" height="24" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
+              svg += `<text x="${midX}" y="64" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">${el.value}${meta.unit}</text>`;
+              svg += `<line x1="${midX}" y1="72" x2="${midX}" y2="${yBot}" stroke="${meta.color}" stroke-width="2" />`;
+            }
             svg += `<circle cx="${midX}" cy="${yTop}" r="3" fill="${meta.color}" />`;
           } else {
-            svg += `<line x1="${curX}" y1="${yTop}" x2="${midX - 26}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
-            svg += `<rect x="${midX - 26}" y="${yTop - 13}" width="52" height="26" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
-            svg += `<text x="${midX}" y="${yTop + 4}" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">${el.value}${meta.unit}</text>`;
-            svg += `<line x1="${midX + 26}" y1="${yTop}" x2="${nextX}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+            if (meta.hasZc) {
+              const physMm = degToPhysMm(el.value).toFixed(1);
+              svg += `<line x1="${curX}" y1="${yTop}" x2="${midX - 31}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+              svg += `<rect x="${midX - 31}" y="${yTop - 15}" width="62" height="30" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
+              svg += `<text x="${midX}" y="${yTop - 2}" fill="#f8fafc" font-size="9.5" font-weight="700" text-anchor="middle">${el.value}°</text>`;
+              svg += `<text x="${midX}" y="${yTop + 10}" fill="#fcd34d" font-size="8.5" font-weight="600" text-anchor="middle">${physMm}mm</text>`;
+              svg += `<line x1="${midX + 31}" y1="${yTop}" x2="${nextX}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+            } else {
+              svg += `<line x1="${curX}" y1="${yTop}" x2="${midX - 28}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+              svg += `<rect x="${midX - 28}" y="${yTop - 13}" width="56" height="26" rx="5" fill="#1e293b" stroke="${meta.color}" stroke-width="1.6" />`;
+              svg += `<text x="${midX}" y="${yTop + 4}" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">${el.value}${meta.unit}</text>`;
+              svg += `<line x1="${midX + 28}" y1="${yTop}" x2="${nextX}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
+            }
           }
-          svg += `<text x="${midX}" y="14" fill="${meta.color}" font-size="9" text-anchor="middle">${meta.label.split(' ')[0]}</text>`;
+          svg += `<text x="${midX}" y="14" fill="${meta.color}" font-size="9" text-anchor="middle">${meta.label.split(' ')[0]}${extraTag ? ' (' + extraTag + ')' : ''}</text>`;
           curX = nextX;
         });
-        if (curX < totalW - 62) {
-          svg += `<line x1="${curX}" y1="${yTop}" x2="${totalW - 62}" y2="${yTop}" stroke="#94a3b8" stroke-width="2" />`;
-        }
       }
 
-      // Load (right)
       const loadX = totalW - 62;
       svg += `<rect x="${loadX}" y="20" width="52" height="28" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5" />`;
       svg += `<text x="${loadX + 26}" y="38" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">Load Z_L</text>`;
@@ -1001,7 +1653,7 @@
 
     // ===================== Metrics & Cascade List =====================
     function renderMetrics() {
-      const { Zfinal } = evaluateChain();
+      const { Zfinal, transfer } = evaluateChain();
       const G = RFEngine.zToGamma(Zfinal, state.Z0);
       const mag = C.abs(G);
       const ang = C.argDeg(G);
@@ -1020,6 +1672,14 @@
       s11El.className = 'metric-value ' + (s11 <= -15 ? 'val-good' : s11 <= -10 ? 'val-warn' : 'val-bad');
 
       document.getElementById('m-gamma').textContent = `${mag.toFixed(3)} ∠ ${ang.toFixed(1)}°`;
+
+      const ilEl = document.getElementById('m-il');
+      ilEl.textContent = `${transfer.ilDb.toFixed(2)} dB`;
+      ilEl.className = 'metric-value ' + (transfer.ilDb <= 0.5 ? 'val-good' : transfer.ilDb <= 1.5 ? 'val-warn' : 'val-bad');
+
+      const phaseStr = `${transfer.phaseDeg >= 0 ? '+' : ''}${transfer.phaseDeg.toFixed(1)}°`;
+      document.getElementById('m-phase').textContent = phaseStr;
+
       document.getElementById('sweep-f0-label').textContent = `中心频率 ${state.freqVal} ${state.freqUnit}`;
       document.getElementById('el-count-badge').textContent = `${state.elements.length} 个元件`;
     }
@@ -1027,12 +1687,29 @@
     function renderCascadeList() {
       const container = document.getElementById('cascade-list');
       if (state.elements.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding:18px 8px; color:var(--muted); font-size:12px;">尚未添加匹配元件。可点击上方元件手动级联，或直接点顶部「一键 L 匹配」。</div>`;
+        container.innerHTML = `<div style="text-align:center; padding:18px 8px; color:var(--muted); font-size:12px;">尚未添加匹配元件。可使用上方 L / Pi / T / 移相匹配或手动添加。</div>`;
         return;
       }
       container.innerHTML = state.elements.map((el, idx) => {
         const meta = ELEMENT_META[el.type];
         const maxRange = Math.max(meta.max, Math.ceil(el.value * 2));
+        const qControl = meta.hasQ ? `
+          <label class="q-pill">
+            <span>Q:</span>
+            <input type="number" min="0" step="5" value="${el.q || 0}" placeholder="∞" data-q-id="${el.id}" title="0 表示理想无损" />
+          </label>
+        ` : meta.hasZc ? `
+          <label class="q-pill" style="color:#fcd34d;">
+            <span>物理长:</span>
+            <input type="number" min="0.1" step="0.5" value="${degToPhysMm(el.value).toFixed(1)}" data-mm-id="${el.id}" title="物理线长 (mm)" style="width:62px; color:#fcd34d;" />
+            <span>mm</span>
+          </label>
+          <label class="q-pill">
+            <span>Zc:</span>
+            <input type="number" min="5" max="300" step="1" value="${el.zc || state.Z0}" data-zc-id="${el.id}" title="特性阻抗 Ω" />
+            <span>Ω</span>
+          </label>
+        ` : '';
         return `
           <div class="cascade-item ${el.id === state.selectedId ? 'selected' : ''}" data-select-id="${el.id}">
             <div class="cascade-top">
@@ -1046,7 +1723,8 @@
             <div class="cascade-controls">
               <input type="range" min="${meta.min}" max="${maxRange}" step="${meta.step}" value="${el.value}" data-slider-id="${el.id}" />
               <input type="number" min="${meta.min}" step="${meta.step}" value="${el.value}" data-num-id="${el.id}" />
-              <span style="font-size:11px; color:var(--muted); width:22px;">${meta.unit}</span>
+              <span style="font-size:11px; color:var(--muted); width:20px;">${meta.unit}</span>
+              ${qControl}
             </div>
           </div>
         `;
@@ -1054,11 +1732,65 @@
     }
 
     function renderAll(rebuildList = true) {
+      updateLambdaInfo();
       drawSmithChart();
       drawSweepChart();
       renderMetrics();
       renderSchematic();
       if (rebuildList) renderCascadeList();
+    }
+
+    // ===================== Touchstone S1P Helpers =====================
+    function applyS1PPoint(idx) {
+      if (!state.s1p || !state.s1p.points[idx]) return;
+      state.s1pIndex = idx;
+      const pt = state.s1p.points[idx];
+      const fMHz = pt.freqHz / 1e6;
+      state.freqVal = Number(fMHz.toFixed(2));
+      state.freqUnit = 'MHz';
+      state.Z0 = state.s1p.Z0;
+      state.RL = Number(pt.Z.r.toFixed(2));
+      state.XL = Number(pt.Z.i.toFixed(2));
+
+      document.getElementById('in-freq').value = state.freqVal;
+      document.getElementById('in-freq-unit').value = 'MHz';
+      document.getElementById('in-z0').value = state.Z0;
+      document.getElementById('in-rl').value = state.RL;
+      document.getElementById('in-xl').value = state.XL;
+      document.getElementById('s1p-freq-readout').textContent = `${state.freqVal} MHz`;
+      renderAll(false);
+    }
+
+    function loadS1PText(filename, text) {
+      const parsed = RFEngine.parseS1P(text);
+      if (parsed.points.length === 0) {
+        showToast('未能解析到有效的 .s1p 频点数据');
+        return;
+      }
+      state.s1p = { name: filename, Z0: parsed.Z0, points: parsed.points };
+      const midIdx = Math.floor(parsed.points.length / 2);
+      const slider = document.getElementById('s1p-slider');
+      slider.min = 0;
+      slider.max = parsed.points.length - 1;
+      slider.value = midIdx;
+      document.getElementById('s1p-filename').textContent = `${filename} (${parsed.points.length} 频点, ${parsed.fmt})`;
+      document.getElementById('s1p-bar').classList.add('visible');
+      applyS1PPoint(midIdx);
+      showToast(`已导入 ${filename}（共 ${parsed.points.length} 个频点）`);
+    }
+
+    function generateDemoS1P() {
+      // Realistic resonant RF coil / antenna S1P around 128 MHz (3T MRI / VHF band)
+      const lines = ['! Sample 1-Port Touchstone file (Resonant RF Antenna/Coil)', '# MHZ S RI R 50'];
+      const f0 = 128;
+      for (let f = 100; f <= 160; f += 2) {
+        const detune = (f - f0) / 14;
+        const R = 22 + 6 * Math.exp(-detune * detune);
+        const X = -32 + 28 * detune;
+        const G = RFEngine.zToGamma({ r: R, i: X }, 50);
+        lines.push(`${f.toFixed(1)} ${G.r.toFixed(5)} ${G.i.toFixed(5)}`);
+      }
+      return lines.join('\n');
     }
 
     // ===================== Interactive Pointer on Smith Chart =====================
@@ -1087,12 +1819,13 @@
       };
 
       canvas.addEventListener('pointerdown', (e) => {
+        if (state.lockInputPoint) return;
         dragging = true;
         canvas.setPointerCapture(e.pointerId);
         updateFromPointer(e.clientX, e.clientY);
       });
       canvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
+        if (!dragging || state.lockInputPoint) return;
         updateFromPointer(e.clientX, e.clientY);
       });
       canvas.addEventListener('pointerup', () => { dragging = false; });
@@ -1103,11 +1836,11 @@
     function bindEvents() {
       document.getElementById('in-freq').addEventListener('input', (e) => {
         const v = parseFloat(e.target.value);
-        if (v > 0) { state.freqVal = v; renderAll(false); }
+        if (v > 0) { state.freqVal = v; renderAll(true); }
       });
       document.getElementById('in-freq-unit').addEventListener('change', (e) => {
         state.freqUnit = e.target.value;
-        renderAll(false);
+        renderAll(true);
       });
       document.getElementById('in-z0').addEventListener('input', (e) => {
         const v = parseFloat(e.target.value);
@@ -1122,7 +1855,87 @@
         if (!Number.isNaN(v)) { state.XL = v; renderAll(false); }
       });
 
+      document.getElementById('in-ql').addEventListener('input', (e) => {
+        const v = Math.max(0, parseFloat(e.target.value) || 0);
+        state.defaultQL = v;
+        state.elements.forEach(el => { if (el.type.endsWith('_L')) el.q = v; });
+        renderAll();
+      });
+      document.getElementById('in-qc').addEventListener('input', (e) => {
+        const v = Math.max(0, parseFloat(e.target.value) || 0);
+        state.defaultQC = v;
+        state.elements.forEach(el => { if (el.type.endsWith('_C')) el.q = v; });
+        renderAll();
+      });
+
+      // Touchstone S1P Import
+      const fileInput = document.getElementById('file-s1p');
+      document.getElementById('btn-import-s1p').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => loadS1PText(file.name, String(reader.result || ''));
+        reader.readAsText(file);
+        fileInput.value = '';
+      });
+      document.getElementById('btn-demo-s1p').addEventListener('click', () => {
+        loadS1PText('sample_rf_128MHz.s1p', generateDemoS1P());
+      });
+      document.getElementById('s1p-slider').addEventListener('input', (e) => {
+        applyS1PPoint(Number(e.target.value));
+      });
+      document.getElementById('btn-clear-s1p').addEventListener('click', () => {
+        state.s1p = null;
+        document.getElementById('s1p-bar').classList.remove('visible');
+        renderAll(false);
+        showToast('已清除 .s1p 文件');
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+        });
+      });
+
+      // Phase Presets & Run Phase Match
+      document.querySelectorAll('[data-phase-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('in-target-phase').value = btn.getAttribute('data-phase-preset');
+          document.getElementById('btn-run-phase').click();
+        });
+      });
+      document.getElementById('btn-run-phase').addEventListener('click', () => {
+        const topo = document.getElementById('in-phase-topo').value;
+        const deg = parseFloat(document.getElementById('in-target-phase').value);
+        if (Number.isNaN(deg)) return;
+        state.elements = RFEngine.autoPhaseMatch(
+          { r: state.RL, i: state.XL }, state.Z0, getFreqHz(), deg, topo, state.defaultQL, state.defaultQC
+        );
+        state.selectedId = state.elements[0] ? state.elements[0].id : null;
+        renderAll();
+        showToast(`已生成 ${topo} 型移相匹配（目标相移 ${deg}°）`);
+      });
+
+      // Q-based Pi/T Match
+      document.getElementById('btn-run-pitq').addEventListener('click', () => {
+        const topo = document.getElementById('in-q-topo').value;
+        const band = document.getElementById('in-q-band').value;
+        const qVal = parseFloat(document.getElementById('in-target-q').value) || 3.0;
+        state.elements = RFEngine.autoPiTQMatch(
+          { r: state.RL, i: state.XL }, state.Z0, getFreqHz(), qVal, topo, band, state.defaultQL, state.defaultQC
+        );
+        state.selectedId = state.elements[0] ? state.elements[0].id : null;
+        renderAll();
+        showToast(`已生成 ${topo} 型 (${band}) 匹配网络（Q=${qVal}）`);
+      });
+
       document.getElementById('btn-preset-ant').addEventListener('click', () => {
+        state.s1p = null;
+        document.getElementById('s1p-bar').classList.remove('visible');
         state.freqVal = 1000; state.freqUnit = 'MHz'; state.Z0 = 50; state.RL = 25; state.XL = -40;
         document.getElementById('in-freq').value = 1000;
         document.getElementById('in-freq-unit').value = 'MHz';
@@ -1137,7 +1950,9 @@
         btn.addEventListener('click', () => {
           const type = btn.getAttribute('data-add');
           const meta = ELEMENT_META[type];
-          const el = { id: 'el_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6), type, value: meta.defaultVal };
+          const qDef = type.endsWith('_L') ? state.defaultQL : type.endsWith('_C') ? state.defaultQC : 0;
+          const zcVal = parseFloat(document.getElementById('in-tl-zc').value) || state.Z0;
+          const el = { id: 'el_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6), type, value: meta.defaultVal, q: qDef, zc: meta.hasZc ? zcVal : undefined };
           state.elements.push(el);
           state.selectedId = el.id;
           renderAll();
@@ -1146,18 +1961,105 @@
       });
 
       document.getElementById('btn-auto-lp').addEventListener('click', () => {
-        state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'LP');
+        state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'LP', state.defaultQL, state.defaultQC);
         state.selectedId = state.elements[0] ? state.elements[0].id : null;
         renderAll();
         showToast('已完成低通型 L 匹配至 ' + state.Z0 + ' Ω');
       });
 
       document.getElementById('btn-auto-hp').addEventListener('click', () => {
-        state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'HP');
+        state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'HP', state.defaultQL, state.defaultQC);
         state.selectedId = state.elements[0] ? state.elements[0].id : null;
         renderAll();
         showToast('已完成高通型 L 匹配至 ' + state.Z0 + ' Ω');
       });
+
+      document.getElementById('btn-auto-pi').addEventListener('click', () => {
+        const qVal = parseFloat(document.getElementById('in-target-q').value) || 3.0;
+        const band = document.getElementById('in-q-band').value || 'LP';
+        state.elements = RFEngine.autoPiTQMatch(
+          { r: state.RL, i: state.XL }, state.Z0, getFreqHz(), qVal, 'PI', band, state.defaultQL, state.defaultQC
+        );
+        state.selectedId = state.elements[0] ? state.elements[0].id : null;
+        renderAll();
+        showToast(`已完成一键 Pi 型 (${band}) 匹配至 ${state.Z0} Ω`);
+      });
+
+      document.getElementById('btn-auto-t').addEventListener('click', () => {
+        const qVal = parseFloat(document.getElementById('in-target-q').value) || 3.0;
+        const band = document.getElementById('in-q-band').value || 'LP';
+        state.elements = RFEngine.autoPiTQMatch(
+          { r: state.RL, i: state.XL }, state.Z0, getFreqHz(), qVal, 'T', band, state.defaultQL, state.defaultQC
+        );
+        state.selectedId = state.elements[0] ? state.elements[0].id : null;
+        renderAll();
+        showToast(`已完成一键 T 型 (${band}) 匹配至 ${state.Z0} Ω`);
+      });
+
+      const runTLMatch = (mode) => {
+        const zcVal = parseFloat(document.getElementById('in-tl-zc').value) || state.Z0;
+        state.elements = RFEngine.autoTLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), mode, zcVal);
+        state.selectedId = state.elements[0] ? state.elements[0].id : null;
+        renderAll();
+        const names = { stub_open: '单短截线 (开路)', stub_short: '单短截线 (短路)', qwave: 'λ/4 波长变换器' };
+        showToast(`已完成传输线匹配：${names[mode] || mode}`);
+      };
+
+      document.getElementById('btn-auto-tl').addEventListener('click', () => {
+        const mode = document.getElementById('in-tl-mode').value || 'stub_open';
+        runTLMatch(mode);
+      });
+      document.getElementById('btn-run-tl').addEventListener('click', () => {
+        runTLMatch(document.getElementById('in-tl-mode').value || 'stub_open');
+      });
+      document.getElementById('in-tl-er-preset').addEventListener('change', (e) => {
+        const erVal = parseFloat(e.target.value);
+        if (erVal >= 1.0) {
+          state.tlEr = erVal;
+          document.getElementById('in-tl-er').value = erVal;
+          renderAll();
+        }
+      });
+      document.getElementById('in-tl-er').addEventListener('input', (e) => {
+        const erVal = parseFloat(e.target.value);
+        if (erVal >= 1.0) {
+          state.tlEr = erVal;
+          renderAll();
+        }
+      });
+      document.querySelectorAll('[data-tl-quick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-tl-quick');
+          document.getElementById('in-tl-mode').value = m;
+          runTLMatch(m);
+        });
+      });
+
+      const updateLockUI = () => {
+        const btn = document.getElementById('btn-lock-zl');
+        const box = document.getElementById('chart-box');
+        const canvas = document.getElementById('smith-canvas');
+        const hint = document.getElementById('chart-hint');
+        btn.classList.toggle('locked', state.lockInputPoint);
+        if (state.lockInputPoint) {
+          btn.textContent = '🔒 输入点已锁定';
+          box.style.touchAction = 'pan-y';
+          canvas.style.cursor = 'default';
+          hint.textContent = '🔒 已锁定图面输入点（防手机误触，可放心滑屏）；点右上角解锁后可直接在圆图拖动 Z_L';
+        } else {
+          btn.textContent = '🔓 可拖动输入点';
+          box.style.touchAction = 'none';
+          canvas.style.cursor = 'crosshair';
+          hint.textContent = '🔓 已解锁：可直接用手指或鼠标在圆图上点击/拖动设置负载阻抗 Z_L';
+        }
+      };
+
+      document.getElementById('btn-lock-zl').addEventListener('click', () => {
+        state.lockInputPoint = !state.lockInputPoint;
+        updateLockUI();
+        showToast(state.lockInputPoint ? '已锁定图面输入点（防止手机滑屏误触）' : '已解锁：现在可以直接在圆图上拖动 Z_L');
+      });
+      updateLockUI();
 
       document.getElementById('btn-clear-net').addEventListener('click', () => {
         state.elements = [];
@@ -1166,7 +2068,6 @@
         showToast('已清空匹配网络');
       });
 
-      // Grid Toggles
       const bindToggle = (id, key) => {
         const btn = document.getElementById(id);
         btn.addEventListener('click', () => {
@@ -1179,7 +2080,6 @@
       bindToggle('toggle-ygrid', 'showYGrid');
       bindToggle('toggle-vswr', 'showVSWR');
 
-      // Cascade List Delegation
       const list = document.getElementById('cascade-list');
       list.addEventListener('click', (e) => {
         const delBtn = e.target.closest('[data-del-id]');
@@ -1199,6 +2099,41 @@
       });
 
       list.addEventListener('input', (e) => {
+        const qId = e.target.getAttribute('data-q-id');
+        if (qId) {
+          const el = state.elements.find(item => item.id === qId);
+          if (el) {
+            el.q = Math.max(0, parseFloat(e.target.value) || 0);
+            renderAll(false);
+          }
+          return;
+        }
+        const zcId = e.target.getAttribute('data-zc-id');
+        if (zcId) {
+          const el = state.elements.find(item => item.id === zcId);
+          const v = parseFloat(e.target.value);
+          if (el && v >= 5) {
+            el.zc = v;
+            renderAll(false);
+          }
+          return;
+        }
+        const mmId = e.target.getAttribute('data-mm-id');
+        if (mmId) {
+          const el = state.elements.find(item => item.id === mmId);
+          const mm = parseFloat(e.target.value);
+          if (el && mm > 0) {
+            const deg = Math.min(180, Math.max(0.5, physMmToDeg(mm)));
+            el.value = Number(deg.toFixed(1));
+            state.selectedId = mmId;
+            const sEl = list.querySelector(`[data-slider-id="${mmId}"]`);
+            const nEl = list.querySelector(`[data-num-id="${mmId}"]`);
+            if (sEl) sEl.value = el.value;
+            if (nEl) nEl.value = el.value;
+            renderAll(false);
+          }
+          return;
+        }
         const sliderId = e.target.getAttribute('data-slider-id');
         const numId = e.target.getAttribute('data-num-id');
         const id = sliderId || numId;
@@ -1212,6 +2147,8 @@
         const siblingSel = sliderId ? `[data-num-id="${id}"]` : `[data-slider-id="${id}"]`;
         const sib = list.querySelector(siblingSel);
         if (sib) sib.value = el.value;
+        const mmEl = list.querySelector(`[data-mm-id="${id}"]`);
+        if (mmEl) mmEl.value = degToPhysMm(el.value).toFixed(1);
         renderAll(false);
       });
 
@@ -1222,8 +2159,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Open with an immediate matched example so the user sees Smith V4 arcs right away
-      state.elements = RFEngine.autoLMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), 'LP');
+      // Open with a Pi -90 deg phase-shift match so user immediately sees 90-degree phase matching!
+      state.elements = RFEngine.autoPhaseMatch({ r: state.RL, i: state.XL }, state.Z0, getFreqHz(), -90, 'PI', 0, 0);
       state.selectedId = state.elements[0] ? state.elements[0].id : null;
       setupChartPointer();
       bindEvents();
